@@ -17,13 +17,13 @@ local format_on_save = {
 require('conform').setup {
   notify_on_error = true,
   format_on_save = function(bufnr)
-    if format_on_save[vim.bo[bufnr].filetype] then return { timeout_ms = 500 } end
+    if format_on_save[vim.bo[bufnr].filetype] then return { timeout_ms = 1500 } end
   end,
   default_format_opts = { lsp_format = 'fallback' }, -- use the LSP when no formatter is configured
   formatters_by_ft = {
     lua = { 'stylua' },
     python = { 'ruff_format' },
-    go = { 'goimports', 'gofmt' },
+    go = { 'goimports', 'gofmt', stop_after_first = true },
     javascript = { 'prettierd', 'prettier', stop_after_first = true },
     typescript = { 'prettierd', 'prettier', stop_after_first = true },
     javascriptreact = { 'prettierd', 'prettier', stop_after_first = true },
