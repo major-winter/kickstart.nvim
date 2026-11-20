@@ -46,7 +46,6 @@ require('gitsigns').setup {
     map('n', '<leader>hQ', function() gs.setqflist 'all' end, 'Hunks in repo to quickfix')
 
     -- Toggles and text object
-    map('n', '<leader>tb', gs.toggle_current_line_blame, '[T]oggle git [b]lame line')
     map('n', '<leader>tw', gs.toggle_word_diff, '[T]oggle git [w]ord diff')
     map({ 'o', 'x' }, 'ih', gs.select_hunk, 'Select hunk')
   end,
