@@ -57,3 +57,11 @@ vim.keymap.set('n', '<leader>gs', '<cmd>Git<CR>', { desc = '[G]it [S]tatus' })
 vim.keymap.set('n', '<leader>gb', '<cmd>Git blame<CR>', { desc = '[G]it [B]lame (file)' })
 vim.keymap.set('n', '<leader>gd', '<cmd>Gdiffsplit<CR>', { desc = '[G]it [D]iff split' })
 vim.keymap.set('n', '<leader>gl', '<cmd>Git log --oneline<CR>', { desc = '[G]it [L]og' })
+
+-- Diffview: review a branch, resolve conflicts, browse file history
+vim.pack.add { gh 'sindrets/diffview.nvim' }
+require('diffview').setup {}
+vim.keymap.set('n', '<leader>gv', '<cmd>DiffviewOpen<CR>', { desc = '[G]it Diff[v]iew' })
+vim.keymap.set('n', '<leader>gq', '<cmd>DiffviewClose<CR>', { desc = '[G]it Diffview [q]uit' })
+vim.keymap.set('n', '<leader>gf', '<cmd>DiffviewFileHistory %<CR>', { desc = '[G]it [f]ile history' })
+vim.keymap.set('n', '<leader>gF', '<cmd>DiffviewFileHistory<CR>', { desc = '[G]it repo history' })

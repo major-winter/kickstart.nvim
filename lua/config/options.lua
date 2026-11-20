@@ -39,6 +39,8 @@ o.splitbelow = true
 o.splitkeep = 'screen'
 
 -- Files & timing
+o.exrc = true -- trust-prompted per-project .nvim.lua
+o.sessionoptions = 'buffers,curdir,tabpages,winsize,help,globals,skiprtp,folds'
 o.undofile = true
 o.updatetime = 250
 o.timeoutlen = 300

@@ -3,7 +3,16 @@ local gh = require('config.util').gh
 vim.pack.add { gh 'stevearc/conform.nvim', gh 'mfussenegger/nvim-lint' }
 
 -- Formatting
-local format_on_save = { python = true, python3 = true }
+local format_on_save = {
+  python = true,
+  go = true,
+  lua = true,
+  javascript = true,
+  javascriptreact = true,
+  typescript = true,
+  typescriptreact = true,
+  json = true,
+}
 
 require('conform').setup {
   notify_on_error = true,
@@ -17,6 +26,8 @@ require('conform').setup {
     go = { 'goimports', 'gofmt' },
     javascript = { 'prettierd', 'prettier', stop_after_first = true },
     typescript = { 'prettierd', 'prettier', stop_after_first = true },
+    javascriptreact = { 'prettierd', 'prettier', stop_after_first = true },
+    typescriptreact = { 'prettierd', 'prettier', stop_after_first = true },
     json = { 'prettierd', 'prettier', stop_after_first = true },
   },
 }

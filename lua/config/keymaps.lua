@@ -70,6 +70,11 @@ map('n', '<leader>tr', function() vim.wo.relativenumber = not vim.wo.relativenum
 map('n', '<leader>tl', function() vim.wo.wrap = not vim.wo.wrap end, { desc = '[T]oggle line wrap' })
 map('n', '<leader>ts', function() vim.wo.spell = not vim.wo.spell end, { desc = '[T]oggle [S]pell' })
 
+map('n', '<leader>tu', function()
+  vim.cmd.packadd 'nvim.undotree'
+  require('undotree').open { command = 'topleft 40vnew' }
+end, { desc = '[T]oggle [U]ndo tree' })
+
 -- Custom tabline: "1:file 2:file"
 function _G.MyTabLine()
   local s = ''

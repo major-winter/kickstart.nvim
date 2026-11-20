@@ -32,6 +32,7 @@ require('which-key').setup {
     { '<leader>g', group = '[G]it' },
     { '<leader>h', group = 'Git [H]unk', mode = { 'n', 'v' } },
     { '<leader>s', group = '[S]earch', mode = { 'n', 'v' } },
+    { '<leader>S', group = '[S]ession' },
     { '<leader>t', group = '[T]oggle' },
     { '<leader>w', group = '[W]indow' },
     { '<leader>x', group = 'Trouble' },
@@ -39,6 +40,8 @@ require('which-key').setup {
     { 'gr', group = 'LSP actions' },
   },
 }
+
+vim.keymap.set('n', '<leader>?', function() require('which-key').show { global = false } end, { desc = 'Buffer-local keymaps' })
 
 require('guess-indent').setup {}
 require('ibl').setup {}
