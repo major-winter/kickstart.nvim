@@ -31,35 +31,31 @@ pcall(require('telescope').load_extension, 'fzf')
 pcall(require('telescope').load_extension, 'ui-select')
 
 local builtin = require 'telescope.builtin'
-local map = vim.keymap.set
+local keys = require 'config.keys'
+local function search(key, rhs, desc, opts) keys.map('search', key, rhs, desc, opts) end
 
-map('n', '<leader><leader>', builtin.buffers, { desc = 'Find buffers' })
-map('n', '<leader>sf', builtin.find_files, { desc = '[S]earch [F]iles' })
-map('n', '<leader>sg', builtin.live_grep, { desc = '[S]earch by [G]rep' })
-map({ 'n', 'v' }, '<leader>sw', builtin.grep_string, { desc = '[S]earch current [W]ord' })
-map('n', '<leader>s.', builtin.oldfiles, { desc = '[S]earch recent files' })
-map('n', '<leader>sr', builtin.resume, { desc = '[S]earch [R]esume' })
-map('n', '<leader>sd', builtin.diagnostics, { desc = '[S]earch [D]iagnostics' })
-map('n', '<leader>sh', builtin.help_tags, { desc = '[S]earch [H]elp' })
-map('n', '<leader>sk', builtin.keymaps, { desc = '[S]earch [K]eymaps' })
-map('n', '<leader>sc', builtin.commands, { desc = '[S]earch [C]ommands' })
-map('n', '<leader>sj', builtin.jumplist, { desc = '[S]earch [J]umplist' })
-map('n', '<leader>sm', builtin.marks, { desc = '[S]earch [M]arks' })
-map('n', '<leader>sq', builtin.quickfix, { desc = '[S]earch [Q]uickfix' })
-map('n', '<leader>ss', builtin.builtin, { desc = '[S]earch [S]elect Telescope' })
-map('n', '<leader>st', '<cmd>TodoTelescope<CR>', { desc = '[S]earch [T]odo comments' })
-map('n', '<leader>gc', builtin.git_commits, { desc = '[G]it [C]ommits' })
-map('n', '<leader>gB', builtin.git_branches, { desc = '[G]it [B]ranches' })
-map(
-  'n',
-  '<leader>/',
+keys.top('<leader>', builtin.buffers, 'Find buffers')
+keys.top(
+  '/',
   function() builtin.current_buffer_fuzzy_find(require('telescope.themes').get_dropdown { winblend = 10, previewer = false }) end,
-  { desc = 'Fuzzy search in buffer' }
+  'Fuzzy search in buffer'
 )
-map(
-  'n',
-  '<leader>s/',
-  function() builtin.live_grep { grep_open_files = true, prompt_title = 'Live Grep in Open Files' } end,
-  { desc = '[S]earch [/] in open files' }
-)
-map('n', '<leader>sn', function() builtin.find_files { cwd = vim.fn.stdpath 'config', follow = true } end, { desc = '[S]earch [N]eovim config' })
+
+search('f', builtin.find_files, 'Files')
+search('g', builtin.live_grep, 'Grep')
+search('w', builtin.grep_string, 'Current word', { mode = { 'n', 'v' } })
+search('.', builtin.oldfiles, 'Recent files')
+search('r', builtin.resume, 'Resume last search')
+search('h', builtin.help_tags, 'Help')
+search('k', builtin.keymaps, 'Keymaps')
+search('c', builtin.commands, 'Commands')
+search('j', builtin.jumplist, 'Jumplist')
+search('m', builtin.marks, 'Marks')
+search('q', builtin.quickfix, 'Quickfix')
+search('s', builtin.builtin, 'Telescope pickers')
+search('t', '<cmd>TodoTelescope<CR>', 'Todo comments')
+search('/', function() builtin.live_grep { grep_open_files = true, prompt_title = 'Live Grep in Open Files' } end, 'Grep in open files')
+search('n', function() builtin.find_files { cwd = vim.fn.stdpath 'config', follow = true } end, 'Neovim config')
+
+keys.map('git', 'c', builtin.git_commits, 'Commits')
+keys.map('git', 'B', builtin.git_branches, 'Branches')

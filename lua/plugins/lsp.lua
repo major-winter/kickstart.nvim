@@ -20,20 +20,17 @@ vim.api.nvim_create_autocmd('LspAttach', {
     end
 
     -- Navigation (Telescope pickers; <C-t> jumps back)
-    map('gd', pick 'lsp_definitions', '[G]oto [D]efinition')
-    map('grd', pick 'lsp_definitions', '[G]oto [D]efinition')
-    map('grr', pick 'lsp_references', '[G]oto [R]eferences')
-    map('gri', pick 'lsp_implementations', '[G]oto [I]mplementation')
-    map('grt', pick 'lsp_type_definitions', '[G]oto [T]ype definition')
-    map('grD', vim.lsp.buf.declaration, '[G]oto [D]eclaration')
+    map('gd', pick 'lsp_definitions', 'Go to definition')
+    map('grr', pick 'lsp_references', 'Go to references')
+    map('gri', pick 'lsp_implementations', 'Go to implementation')
+    map('grt', pick 'lsp_type_definitions', 'Go to type definition')
+    map('grD', vim.lsp.buf.declaration, 'Go to declaration')
     map('gO', pick 'lsp_document_symbols', 'Document symbols')
     map('gW', pick 'lsp_dynamic_workspace_symbols', 'Workspace symbols')
 
-    -- Actions
-    map('grn', vim.lsp.buf.rename, '[R]e[n]ame')
-    map('gra', vim.lsp.buf.code_action, 'Code [A]ction', { 'n', 'x' })
-    map('<leader>cr', vim.lsp.buf.rename, '[C]ode [R]ename')
-    map('<leader>ca', vim.lsp.buf.code_action, '[C]ode [A]ction', { 'n', 'x' })
+    -- Actions (LSP lives under gr*, Neovim's own convention)
+    map('grn', vim.lsp.buf.rename, 'Rename')
+    map('gra', vim.lsp.buf.code_action, 'Code action', { 'n', 'x' })
 
     local client = vim.lsp.get_client_by_id(event.data.client_id)
 
@@ -52,7 +49,13 @@ vim.api.nvim_create_autocmd('LspAttach', {
     end
 
     if client and client:supports_method('textDocument/inlayHint', buf) then
-      map('<leader>th', function() vim.lsp.inlay_hint.enable(not vim.lsp.inlay_hint.is_enabled { bufnr = buf }) end, '[T]oggle inlay [H]ints')
+      require('config.keys').map(
+        'toggle',
+        'h',
+        function() vim.lsp.inlay_hint.enable(not vim.lsp.inlay_hint.is_enabled { bufnr = buf }) end,
+        'LSP: Inlay hints',
+        { buffer = buf }
+      )
     end
   end,
 })
@@ -114,3 +117,41 @@ for name, config in pairs(servers) do
   vim.lsp.config(name, config)
   vim.lsp.enable(name)
 end
+
+-- TypeScript 7 ships a native (Go) compiler with its own language server and no
+-- tsserver.js, so ts_ls cannot drive it. Pick the server per project:
+--   workspace typescript >= 7  -> tsgo (`tsc --lsp --stdio` from the project's node_modules)
+--   anything else              -> ts_ls
+---@param bufnr integer
+---@return integer major version of the workspace's typescript, 0 if none
+local function workspace_ts_major(bufnr)
+  for dir in vim.fs.parents(vim.api.nvim_buf_get_name(bufnr)) do
+    local pkg = vim.fs.joinpath(dir, 'node_modules/typescript/package.json')
+    if vim.uv.fs_stat(pkg) then
+      local decoded = vim.json.decode(table.concat(vim.fn.readfile(pkg), '\n'), { luanil = { object = true } })
+      return tonumber((decoded.version or ''):match '^(%d+)') or 0
+    end
+  end
+  return 0
+end
+
+---@param name string
+---@param native boolean attach only when the workspace uses native TypeScript
+local function gate_by_ts_version(name, native)
+  local orig = vim.lsp.config[name].root_dir
+  vim.lsp.config(name, {
+    root_dir = function(bufnr, on_dir)
+      if (workspace_ts_major(bufnr) >= 7) == native then orig(bufnr, on_dir) end
+    end,
+  })
+end
+
+gate_by_ts_version('ts_ls', false)
+gate_by_ts_version('tsgo', true)
+vim.lsp.config('tsgo', {
+  cmd = function(dispatchers, config)
+    local tsc = vim.fs.joinpath(config.root_dir, 'node_modules/.bin/tsc')
+    return vim.lsp.rpc.start({ tsc, '--lsp', '--stdio' }, dispatchers)
+  end,
+})
+vim.lsp.enable 'tsgo'

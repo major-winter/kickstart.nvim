@@ -5,6 +5,7 @@ o.termguicolors = true
 o.number = true
 o.relativenumber = true
 o.cursorline = true
+o.guicursor = 'n-v-c:block-Cursor/lCursor-blinkon500-blinkoff300,i-ci-ve:ver25-Cursor/lCursor-blinkon500-blinkoff300,r-cr-o:hor20-Cursor/lCursor'
 o.signcolumn = 'yes'
 o.showmode = false -- statusline already shows it
 o.laststatus = 3 -- one global statusline

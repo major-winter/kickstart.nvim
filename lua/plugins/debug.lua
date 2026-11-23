@@ -44,19 +44,20 @@ require('dap-go').setup { delve = { detached = vim.fn.has 'win32' == 0 } }
 
 -- Function keys for stepping, <leader>d for everything else
 local map = vim.keymap.set
+local keys = require 'config.keys'
 map('n', '<F5>', dap.continue, { desc = 'Debug: start/continue' })
 map('n', '<F1>', dap.step_into, { desc = 'Debug: step into' })
 map('n', '<F2>', dap.step_over, { desc = 'Debug: step over' })
 map('n', '<F3>', dap.step_out, { desc = 'Debug: step out' })
 map('n', '<F7>', dapui.toggle, { desc = 'Debug: toggle UI' })
 
-map('n', '<leader>db', dap.toggle_breakpoint, { desc = '[D]ebug: toggle [b]reakpoint' })
-map('n', '<leader>dB', function() dap.set_breakpoint(vim.fn.input 'Breakpoint condition: ') end, { desc = '[D]ebug: conditional [B]reakpoint' })
-map('n', '<leader>dc', dap.continue, { desc = '[D]ebug: [c]ontinue' })
-map('n', '<leader>di', dap.step_into, { desc = '[D]ebug: step [i]nto' })
-map('n', '<leader>do', dap.step_over, { desc = '[D]ebug: step [o]ver' })
-map('n', '<leader>dO', dap.step_out, { desc = '[D]ebug: step [O]ut' })
-map('n', '<leader>dr', dap.run_last, { desc = '[D]ebug: [r]un last' })
-map('n', '<leader>dx', dap.terminate, { desc = '[D]ebug: terminate' })
-map('n', '<leader>du', dapui.toggle, { desc = '[D]ebug: toggle [u]I' })
-map('n', '<leader>dt', function() require('dap-go').debug_test() end, { desc = '[D]ebug Go [t]est' })
+keys.map('debug', 'b', dap.toggle_breakpoint, 'Toggle breakpoint')
+keys.map('debug', 'B', function() dap.set_breakpoint(vim.fn.input 'Breakpoint condition: ') end, 'Conditional breakpoint')
+keys.map('debug', 'c', dap.continue, 'Continue')
+keys.map('debug', 'i', dap.step_into, 'Step into')
+keys.map('debug', 'o', dap.step_over, 'Step over')
+keys.map('debug', 'O', dap.step_out, 'Step out')
+keys.map('debug', 'r', dap.run_last, 'Run last')
+keys.map('debug', 'x', dap.terminate, 'Terminate')
+keys.map('debug', 'u', dapui.toggle, 'Toggle UI')
+keys.map('debug', 't', function() require('dap-go').debug_test() end, 'Debug Go test')

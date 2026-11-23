@@ -1,0 +1,80 @@
+-- The keymap scheme. Every <leader> map goes through here so the layout stays predictable:
+--   keys.map(group, key, rhs, desc, opts)  -> <leader><group key><key>
+--   keys.top(key, rhs, desc, opts)         -> <leader><key>, only for keys in M.top_keys
+-- Add a group by adding one entry to M.groups; which-key picks it up automatically.
+local M = {}
+
+---@type table<string, { key: string, name: string }>
+M.groups = {
+  search = { key = 's', name = 'Search' },
+  git = { key = 'g', name = 'Git' },
+  hunk = { key = 'h', name = 'Git hunk' },
+  code = { key = 'c', name = 'Code' },
+  diag = { key = 'x', name = 'Diagnostics & lists' },
+  debug = { key = 'd', name = 'Debug' },
+  toggle = { key = 't', name = 'Toggle' },
+  marks = { key = 'm', name = 'Marks' },
+  window = { key = 'w', name = 'Window' },
+  buffer = { key = 'b', name = 'Buffer' },
+  tab = { key = '<Tab>', name = 'Tab' },
+  session = { key = 'S', name = 'Session' },
+}
+
+-- The only keys allowed directly after <leader>: the most frequent actions
+M.top_keys = { '<leader>', '/', '?', 'e', 'j', 'J', '1', '2', '3', '4', 'p' }
+
+local seen = {}
+
+---@class keys.Opts
+---@field mode? string|string[]
+---@field buffer? integer
+---@field expr? boolean
+---@field silent? boolean
+
+---@param lhs string
+---@param rhs string|function
+---@param desc string
+---@param opts? keys.Opts
+local function set(lhs, rhs, desc, opts)
+  opts = opts or {}
+  local modes = opts.mode or 'n'
+  if not opts.buffer then
+    for _, mode in ipairs(type(modes) == 'table' and modes or { modes }) do
+      if seen[mode .. lhs] then vim.notify('keys: duplicate ' .. mode .. ' ' .. lhs, vim.log.levels.WARN) end
+      seen[mode .. lhs] = true
+    end
+  end
+  vim.keymap.set(modes, lhs, rhs, { desc = desc, buffer = opts.buffer, expr = opts.expr, silent = opts.silent })
+end
+
+---@param group string id from M.groups
+---@param key string
+---@param rhs string|function
+---@param desc string plain verb phrase, e.g. 'Stage hunk'
+---@param opts? keys.Opts
+function M.map(group, key, rhs, desc, opts)
+  local g = M.groups[group]
+  if not g then error('keys: unknown group ' .. tostring(group), 2) end
+  set('<leader>' .. g.key .. key, rhs, desc, opts)
+end
+
+---@param key string one of M.top_keys
+---@param rhs string|function
+---@param desc string
+---@param opts? keys.Opts
+function M.top(key, rhs, desc, opts)
+  if not vim.tbl_contains(M.top_keys, key) then error('keys: <leader>' .. key .. ' is not a top-level key', 2) end
+  set('<leader>' .. key, rhs, desc, opts)
+end
+
+---which-key group labels, generated from M.groups
+---@return table
+function M.which_key_spec()
+  local spec = {}
+  for _, g in pairs(M.groups) do
+    table.insert(spec, { '<leader>' .. g.key, group = g.name, mode = { 'n', 'v' } })
+  end
+  return spec
+end
+
+return M
