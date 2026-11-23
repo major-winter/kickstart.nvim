@@ -31,7 +31,7 @@ require('conform').setup {
     json = { 'prettierd', 'prettier', stop_after_first = true },
   },
 }
-vim.keymap.set({ 'n', 'v' }, '<leader>f', function() require('conform').format { async = true } end, { desc = '[F]ormat buffer' })
+require('config.keys').map('code', 'f', function() require('conform').format { async = true } end, 'Format buffer', { mode = { 'n', 'v' } })
 
 -- Linting
 local lint = require 'lint'
@@ -51,4 +51,4 @@ vim.api.nvim_create_autocmd({ 'BufEnter', 'BufWritePost', 'InsertLeave' }, {
     if vim.bo.modifiable then lint.try_lint() end
   end,
 })
-vim.keymap.set('n', '<leader>cl', function() lint.try_lint() end, { desc = '[C]ode: [L]int buffer' })
+require('config.keys').map('code', 'l', function() lint.try_lint() end, 'Lint buffer')

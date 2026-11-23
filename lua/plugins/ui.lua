@@ -16,6 +16,10 @@ require('gruvbox').setup {
   overrides = {
     CursorLine = { bg = '#504945' }, -- bg2: easier to see than the default bg1
     CursorLineNr = { fg = '#fabd2f', bg = '#504945', bold = true },
+    -- Explicit fg/bg so the character under the block cursor stays readable
+    Cursor = { fg = '#1d2021', bg = '#d65d0e', reverse = false },
+    lCursor = { fg = '#1d2021', bg = '#d65d0e', reverse = false },
+    TermCursor = { fg = '#1d2021', bg = '#d65d0e', reverse = false },
   },
 }
 vim.o.background = 'dark'
@@ -25,23 +29,10 @@ vim.cmd.colorscheme 'gruvbox'
 require('which-key').setup {
   delay = 0,
   icons = { mappings = vim.g.have_nerd_font },
-  spec = {
-    { '<leader>b', group = '[B]uffer' },
-    { '<leader>c', group = '[C]ode' },
-    { '<leader>d', group = '[D]ebug' },
-    { '<leader>g', group = '[G]it' },
-    { '<leader>h', group = 'Git [H]unk', mode = { 'n', 'v' } },
-    { '<leader>s', group = '[S]earch', mode = { 'n', 'v' } },
-    { '<leader>S', group = '[S]ession' },
-    { '<leader>t', group = '[T]oggle' },
-    { '<leader>w', group = '[W]indow' },
-    { '<leader>x', group = 'Trouble' },
-    { '<leader><Tab>', group = 'Tabs' },
-    { 'gr', group = 'LSP actions' },
-  },
+  spec = vim.list_extend(require('config.keys').which_key_spec(), { { 'gr', group = 'LSP actions' } }),
 }
 
-vim.keymap.set('n', '<leader>?', function() require('which-key').show { global = false } end, { desc = 'Buffer-local keymaps' })
+require('config.keys').top('?', function() require('which-key').show { global = false } end, 'Buffer-local keymaps')
 
 require('guess-indent').setup {}
 require('ibl').setup {}

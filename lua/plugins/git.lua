@@ -1,4 +1,5 @@
 local gh = require('config.util').gh
+local keys = require 'config.keys'
 
 vim.pack.add { gh 'lewis6991/gitsigns.nvim', gh 'tpope/vim-fugitive' }
 
@@ -10,9 +11,11 @@ require('gitsigns').setup {
     topdelete = { text = '‾' },
     changedelete = { text = '~' },
   },
+  numhl = true, -- color the line number of changed lines
   on_attach = function(bufnr)
     local gs = require 'gitsigns'
     local function map(mode, lhs, rhs, desc) vim.keymap.set(mode, lhs, rhs, { buffer = bufnr, desc = desc }) end
+    local function kmap(group, mode, key, rhs, desc) keys.map(group, key, rhs, desc, { mode = mode, buffer = bufnr }) end
 
     -- Navigation (keeps native behaviour inside diff windows)
     map('n', ']c', function()
@@ -31,36 +34,62 @@ require('gitsigns').setup {
     end, 'Previous git hunk')
 
     -- Hunk actions
-    map('n', '<leader>hs', gs.stage_hunk, '[S]tage hunk')
-    map('n', '<leader>hr', gs.reset_hunk, '[R]eset hunk')
-    map('v', '<leader>hs', function() gs.stage_hunk { vim.fn.line '.', vim.fn.line 'v' } end, '[S]tage hunk')
-    map('v', '<leader>hr', function() gs.reset_hunk { vim.fn.line '.', vim.fn.line 'v' } end, '[R]eset hunk')
-    map('n', '<leader>hS', gs.stage_buffer, '[S]tage buffer')
-    map('n', '<leader>hR', gs.reset_buffer, '[R]eset buffer')
-    map('n', '<leader>hp', gs.preview_hunk, '[P]review hunk')
-    map('n', '<leader>hi', gs.preview_hunk_inline, 'Preview hunk [i]nline')
-    map('n', '<leader>hb', function() gs.blame_line { full = true } end, '[B]lame line')
-    map('n', '<leader>hd', gs.diffthis, '[D]iff against index')
-    map('n', '<leader>hD', function() gs.diffthis '@' end, '[D]iff against last commit')
-    map('n', '<leader>hq', gs.setqflist, 'Hunks in this file to quickfix')
-    map('n', '<leader>hQ', function() gs.setqflist 'all' end, 'Hunks in repo to quickfix')
+    kmap('hunk', 'n', 's', gs.stage_hunk, 'Stage hunk')
+    kmap('hunk', 'n', 'r', gs.reset_hunk, 'Reset hunk')
+    kmap('hunk', 'v', 's', function() gs.stage_hunk { vim.fn.line '.', vim.fn.line 'v' } end, 'Stage hunk')
+    kmap('hunk', 'v', 'r', function() gs.reset_hunk { vim.fn.line '.', vim.fn.line 'v' } end, 'Reset hunk')
+    kmap('hunk', 'n', 'S', gs.stage_buffer, 'Stage buffer')
+    kmap('hunk', 'n', 'R', gs.reset_buffer, 'Reset buffer')
+    kmap('hunk', 'n', 'p', gs.preview_hunk, 'Preview hunk')
+    kmap('hunk', 'n', 'i', gs.preview_hunk_inline, 'Preview hunk inline')
+    kmap('hunk', 'n', 'b', function() gs.blame_line { full = true } end, 'Blame line')
+    kmap('git', 'n', 'd', gs.diffthis, 'Diff file against index')
+    kmap('git', 'n', 'D', function() gs.diffthis '@' end, 'Diff file against last commit')
+    kmap('hunk', 'n', 'q', gs.setqflist, 'Hunks in this file to quickfix')
+    kmap('hunk', 'n', 'Q', function() gs.setqflist 'all' end, 'Hunks in repo to quickfix')
 
     -- Toggles and text object
-    map('n', '<leader>tw', gs.toggle_word_diff, '[T]oggle git [w]ord diff')
+    kmap('toggle', 'n', 'w', gs.toggle_word_diff, 'Git word diff')
+    -- Cycle the changes view: off -> inline -> split -> off
+    local function inline_on() return require('gitsigns.config').config.linehl end
+    local function set_inline(on)
+      if inline_on() ~= on then
+        gs.toggle_linehl(on)
+        gs.toggle_deleted(on)
+      end
+    end
+    local function close_split()
+      for _, win in ipairs(vim.api.nvim_tabpage_list_wins(0)) do
+        if vim.api.nvim_buf_get_name(vim.api.nvim_win_get_buf(win)):match '^gitsigns://' then vim.api.nvim_win_close(win, true) end
+      end
+      vim.cmd 'diffoff!'
+    end
+    kmap('toggle', 'n', 'c', function()
+      if vim.wo.diff or vim.b.gitsigns_split then
+        close_split() -- split -> off
+        vim.b.gitsigns_split = false
+      elseif inline_on() then
+        gs.diffthis() -- inline -> split (before toggling off: toggling refreshes the base text)
+        vim.defer_fn(function() set_inline(false) end, 300)
+        vim.b.gitsigns_split = true
+      else
+        set_inline(true) -- off -> inline
+      end
+    end, 'Git changes view (off / inline / split)')
+
     map({ 'o', 'x' }, 'ih', gs.select_hunk, 'Select hunk')
   end,
 }
 
 -- Fugitive
-vim.keymap.set('n', '<leader>gs', '<cmd>Git<CR>', { desc = '[G]it [S]tatus' })
-vim.keymap.set('n', '<leader>gb', '<cmd>Git blame<CR>', { desc = '[G]it [B]lame (file)' })
-vim.keymap.set('n', '<leader>gd', '<cmd>Gdiffsplit<CR>', { desc = '[G]it [D]iff split' })
-vim.keymap.set('n', '<leader>gl', '<cmd>Git log --oneline<CR>', { desc = '[G]it [L]og' })
+keys.map('git', 's', '<cmd>Git<CR>', 'Status')
+keys.map('git', 'b', '<cmd>Git blame<CR>', 'Blame file')
+keys.map('git', 'l', '<cmd>Git log --oneline<CR>', 'Log')
 
 -- Diffview: review a branch, resolve conflicts, browse file history
 vim.pack.add { gh 'sindrets/diffview.nvim' }
 require('diffview').setup {}
-vim.keymap.set('n', '<leader>gv', '<cmd>DiffviewOpen<CR>', { desc = '[G]it Diff[v]iew' })
-vim.keymap.set('n', '<leader>gq', '<cmd>DiffviewClose<CR>', { desc = '[G]it Diffview [q]uit' })
-vim.keymap.set('n', '<leader>gf', '<cmd>DiffviewFileHistory %<CR>', { desc = '[G]it [f]ile history' })
-vim.keymap.set('n', '<leader>gF', '<cmd>DiffviewFileHistory<CR>', { desc = '[G]it repo history' })
+keys.map('git', 'v', '<cmd>DiffviewOpen<CR>', 'Open Diffview')
+keys.map('git', 'q', '<cmd>DiffviewClose<CR>', 'Close Diffview')
+keys.map('git', 'f', '<cmd>DiffviewFileHistory %<CR>', 'File history')
+keys.map('git', 'F', '<cmd>DiffviewFileHistory<CR>', 'Repo history')

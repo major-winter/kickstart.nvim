@@ -1,5 +1,7 @@
 -- Global keymaps. Plugin-specific maps live next to their plugin in lua/plugins.
+-- <leader> maps go through config.keys (groups + top-level whitelist); the rest use vim.keymap.set.
 local map = vim.keymap.set
+local keys = require 'config.keys'
 
 -- Basics
 map('n', '<Esc>', '<cmd>nohlsearch<CR>', { desc = 'Clear search highlight' })
@@ -24,56 +26,49 @@ map('x', '>', '>gv')
 map('x', 'J', ":m '>+1<CR>gv=gv", { desc = 'Move selection down', silent = true })
 map('x', 'K', ":m '<-2<CR>gv=gv", { desc = 'Move selection up', silent = true })
 map('x', 'y', 'y`]', { desc = 'Yank and move cursor to end of selection' })
-map('x', '<leader>p', [["_dP]], { desc = '[P]aste without overwriting register' })
+keys.top('p', [["_dP]], 'Paste without overwriting register', { mode = 'x' })
 
 -- Windows
 map('n', '<C-h>', '<C-w>h', { desc = 'Focus left window' })
 map('n', '<C-j>', '<C-w>j', { desc = 'Focus lower window' })
 map('n', '<C-k>', '<C-w>k', { desc = 'Focus upper window' })
 map('n', '<C-l>', '<C-w>l', { desc = 'Focus right window' })
-map('n', '<leader>wv', '<C-w>v', { desc = 'Split [v]ertical' })
-map('n', '<leader>ws', '<C-w>s', { desc = 'Split horizontal' })
-map('n', '<leader>wc', '<C-w>c', { desc = '[C]lose window' })
-map('n', '<leader>wo', '<C-w>o', { desc = 'Close [o]ther windows' })
-map('n', '<leader>w=', '<C-w>=', { desc = 'Equalize windows' })
+keys.map('window', 'v', '<C-w>v', 'Split vertical')
+keys.map('window', 's', '<C-w>s', 'Split horizontal')
+keys.map('window', 'c', '<C-w>c', 'Close window')
+keys.map('window', 'o', '<C-w>o', 'Close other windows')
+keys.map('window', '=', '<C-w>=', 'Equalize windows')
 
 -- Buffers
 map('n', '<S-h>', '<cmd>bprevious<CR>', { desc = 'Previous buffer' })
 map('n', '<S-l>', '<cmd>bnext<CR>', { desc = 'Next buffer' })
-map('n', '<leader>bd', function() require('mini.bufremove').delete() end, { desc = '[B]uffer [D]elete' })
-map('n', '<leader>bo', function()
+keys.map('buffer', 'd', function() require('mini.bufremove').delete() end, 'Delete buffer')
+keys.map('buffer', 'o', function()
   local cur = vim.api.nvim_get_current_buf()
   for _, b in ipairs(vim.api.nvim_list_bufs()) do
     if b ~= cur and vim.bo[b].buflisted and not vim.bo[b].modified then require('mini.bufremove').delete(b) end
   end
-end, { desc = '[B]uffer delete [O]thers' })
+end, 'Delete other buffers')
 
 -- Tabs
-map('n', '<leader><Tab>n', '<cmd>tabnew<CR>', { desc = '[N]ew tab' })
-map('n', '<leader><Tab>d', '<cmd>tabclose<CR>', { desc = '[D]elete tab' })
-map('n', '<leader><Tab>o', '<cmd>tabonly<CR>', { desc = 'Close [o]ther tabs' })
-map('n', '<leader><Tab>]', '<cmd>tabnext<CR>', { desc = 'Next tab' })
-map('n', '<leader><Tab>[', '<cmd>tabprevious<CR>', { desc = 'Previous tab' })
+keys.map('tab', 'n', '<cmd>tabnew<CR>', 'New tab')
+keys.map('tab', 'd', '<cmd>tabclose<CR>', 'Close tab')
+keys.map('tab', 'o', '<cmd>tabonly<CR>', 'Close other tabs')
+keys.map('tab', ']', '<cmd>tabnext<CR>', 'Next tab')
+keys.map('tab', '[', '<cmd>tabprevious<CR>', 'Previous tab')
 
--- Diagnostics
-map('n', '<leader>q', vim.diagnostic.setloclist, { desc = 'Diagnostics in loclist' })
-map('n', '<leader>cd', vim.diagnostic.open_float, { desc = '[C]ode: line [d]iagnostics' })
-map(
-  'n',
-  '<leader>td',
-  function() vim.diagnostic.enable(not vim.diagnostic.is_enabled { bufnr = 0 }, { bufnr = 0 }) end,
-  { desc = '[T]oggle [D]iagnostics (buffer)' }
-)
+-- Diagnostics (lists live under <leader>x in plugins/navigation.lua)
+keys.map('diag', 'd', vim.diagnostic.open_float, 'Line diagnostics')
 
 -- Toggles
-map('n', '<leader>tr', function() vim.wo.relativenumber = not vim.wo.relativenumber end, { desc = '[T]oggle [R]elative number' })
-map('n', '<leader>tl', function() vim.wo.wrap = not vim.wo.wrap end, { desc = '[T]oggle line wrap' })
-map('n', '<leader>ts', function() vim.wo.spell = not vim.wo.spell end, { desc = '[T]oggle [S]pell' })
-
-map('n', '<leader>tu', function()
+keys.map('toggle', 'd', function() vim.diagnostic.enable(not vim.diagnostic.is_enabled { bufnr = 0 }, { bufnr = 0 }) end, 'Diagnostics (buffer)')
+keys.map('toggle', 'r', function() vim.wo.relativenumber = not vim.wo.relativenumber end, 'Relative number')
+keys.map('toggle', 'l', function() vim.wo.wrap = not vim.wo.wrap end, 'Line wrap')
+keys.map('toggle', 's', function() vim.wo.spell = not vim.wo.spell end, 'Spell')
+keys.map('toggle', 'u', function()
   vim.cmd.packadd 'nvim.undotree'
   require('undotree').open { command = 'topleft 40vnew' }
-end, { desc = '[T]oggle [U]ndo tree' })
+end, 'Undo tree')
 
 -- Custom tabline: "1:file 2:file"
 function _G.MyTabLine()

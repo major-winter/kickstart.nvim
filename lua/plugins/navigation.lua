@@ -1,5 +1,5 @@
 local gh = require('config.util').gh
-local map = vim.keymap.set
+local keys = require 'config.keys'
 
 vim.pack.add {
   gh 'nvim-lua/plenary.nvim',
@@ -19,31 +19,31 @@ require('neo-tree').setup {
     window = { mappings = { ['\\'] = 'close_window' } },
   },
 }
-map('n', '\\', '<cmd>Neotree toggle<CR>', { desc = 'Toggle file tree' })
-map('n', '<leader>e', '<cmd>Neotree reveal<CR>', { desc = 'Reveal file in tree' })
+vim.keymap.set('n', '\\', '<cmd>Neotree toggle<CR>', { desc = 'Toggle file tree' })
+keys.top('e', '<cmd>Neotree reveal<CR>', 'Reveal file in tree')
 
 -- Harpoon: pin a few files and jump straight to them
 local harpoon = require 'harpoon'
 harpoon:setup()
-map('n', '<leader>a', function() harpoon:list():add() end, { desc = 'Harpoon [A]dd file' })
-map('n', '<C-e>', function() harpoon.ui:toggle_quick_menu(harpoon:list()) end, { desc = 'Harpoon menu' })
+keys.map('marks', 'a', function() harpoon:list():add() end, 'Add file to harpoon')
+keys.map('marks', 'm', function() harpoon.ui:toggle_quick_menu(harpoon:list()) end, 'Harpoon menu')
 for i = 1, 4 do
-  map('n', '<leader>' .. i, function() harpoon:list():select(i) end, { desc = 'Harpoon file ' .. i })
+  keys.top(tostring(i), function() harpoon:list():select(i) end, 'Harpoon file ' .. i)
 end
 
 -- Flash: label any visible text and jump to it (not `s`, that is mini.surround)
 require('flash').setup {}
-map({ 'n', 'x', 'o' }, '<leader>j', function() require('flash').jump() end, { desc = 'Flash [J]ump' })
-map({ 'n', 'x', 'o' }, '<leader>J', function() require('flash').treesitter() end, { desc = 'Flash treesitter [J]ump' })
+keys.top('j', function() require('flash').jump() end, 'Flash jump', { mode = { 'n', 'x', 'o' } })
+keys.top('J', function() require('flash').treesitter() end, 'Flash treesitter jump', { mode = { 'n', 'x', 'o' } })
 
 -- Trouble: diagnostics / references / quickfix lists
 require('trouble').setup {}
-map('n', '<leader>xx', '<cmd>Trouble diagnostics toggle<CR>', { desc = 'Diagnostics (workspace)' })
-map('n', '<leader>xX', '<cmd>Trouble diagnostics toggle filter.buf=0<CR>', { desc = 'Diagnostics (buffer)' })
-map('n', '<leader>xr', '<cmd>Trouble lsp_references toggle<CR>', { desc = 'LSP references' })
-map('n', '<leader>xs', '<cmd>Trouble symbols toggle focus=false<CR>', { desc = 'Symbols outline' })
-map('n', '<leader>xq', '<cmd>Trouble qflist toggle<CR>', { desc = 'Quickfix list' })
-map('n', '<leader>xl', '<cmd>Trouble loclist toggle<CR>', { desc = 'Location list' })
+keys.map('diag', 'x', '<cmd>Trouble diagnostics toggle<CR>', 'Diagnostics (workspace)')
+keys.map('diag', 'X', '<cmd>Trouble diagnostics toggle filter.buf=0<CR>', 'Diagnostics (buffer)')
+keys.map('diag', 'r', '<cmd>Trouble lsp_references toggle<CR>', 'LSP references')
+keys.map('diag', 's', '<cmd>Trouble symbols toggle focus=false<CR>', 'Symbols outline')
+keys.map('diag', 'q', '<cmd>Trouble qflist toggle<CR>', 'Quickfix list')
+keys.map('diag', 'l', '<cmd>Trouble loclist toggle<CR>', 'Location list')
 
 -- Terminal
 require('toggleterm').setup {

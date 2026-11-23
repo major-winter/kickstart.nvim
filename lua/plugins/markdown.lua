@@ -15,4 +15,4 @@ require('render-markdown').setup {
   },
 }
 
-vim.keymap.set('n', '<leader>tm', '<cmd>RenderMarkdown toggle<CR>', { desc = '[T]oggle [M]arkdown render' })
+require('config.keys').map('toggle', 'm', '<cmd>RenderMarkdown toggle<CR>', 'Markdown render')
