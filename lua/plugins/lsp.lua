@@ -64,7 +64,19 @@ vim.api.nvim_create_autocmd('LspAttach', {
 ---@type table<string, vim.lsp.Config>
 local servers = {
   gopls = {},
-  ts_ls = {},
+  ts_ls = {
+    -- Offer (and apply on accept) imports for symbols from modules not yet imported
+    init_options = {
+      preferences = {
+        includeCompletionsForModuleExports = true,
+        includeCompletionsForImportStatements = true,
+        includeCompletionsWithInsertText = true,
+        importModuleSpecifierPreference = 'shortest',
+      },
+    },
+    -- Type-check plain .js files without a jsconfig.json, so undefined names are reported
+    settings = { implicitProjectConfiguration = { checkJs = true } },
+  },
   jsonls = {},
   ruff = {},
   stylua = {}, -- not an LSP: installed through the same list, used by conform
