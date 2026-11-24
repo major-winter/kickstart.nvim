@@ -9,7 +9,15 @@ vim.pack.add {
   gh 'folke/flash.nvim',
   gh 'folke/trouble.nvim',
   gh 'akinsho/toggleterm.nvim',
+  gh 'christoomey/vim-tmux-navigator',
 }
+
+-- Seamless <C-hjkl> across nvim splits and tmux panes (falls back to plain window moves outside tmux)
+vim.g.tmux_navigator_no_mappings = 1
+vim.keymap.set('n', '<C-h>', '<cmd>TmuxNavigateLeft<CR>', { desc = 'Focus left window/pane', silent = true })
+vim.keymap.set('n', '<C-j>', '<cmd>TmuxNavigateDown<CR>', { desc = 'Focus lower window/pane', silent = true })
+vim.keymap.set('n', '<C-k>', '<cmd>TmuxNavigateUp<CR>', { desc = 'Focus upper window/pane', silent = true })
+vim.keymap.set('n', '<C-l>', '<cmd>TmuxNavigateRight<CR>', { desc = 'Focus right window/pane', silent = true })
 
 -- File tree
 require('neo-tree').setup {

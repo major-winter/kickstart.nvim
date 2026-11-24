@@ -29,10 +29,7 @@ map('x', 'y', 'y`]', { desc = 'Yank and move cursor to end of selection' })
 keys.top('p', [["_dP]], 'Paste without overwriting register', { mode = 'x' })
 
 -- Windows
-map('n', '<C-h>', '<C-w>h', { desc = 'Focus left window' })
-map('n', '<C-j>', '<C-w>j', { desc = 'Focus lower window' })
-map('n', '<C-k>', '<C-w>k', { desc = 'Focus upper window' })
-map('n', '<C-l>', '<C-w>l', { desc = 'Focus right window' })
+-- <C-hjkl> focus maps live in plugins/navigation.lua (vim-tmux-navigator)
 keys.map('window', 'v', '<C-w>v', 'Split vertical')
 keys.map('window', 's', '<C-w>s', 'Split horizontal')
 keys.map('window', 'c', '<C-w>c', 'Close window')
