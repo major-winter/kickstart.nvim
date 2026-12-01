@@ -13,6 +13,13 @@ map('t', '<Esc><Esc>', '<C-\\><C-n>', { desc = 'Exit terminal mode' })
 map({ 'n', 'x' }, 'j', "v:count == 0 ? 'gj' : 'j'", { expr = true, silent = true })
 map({ 'n', 'x' }, 'k', "v:count == 0 ? 'gk' : 'k'", { expr = true, silent = true })
 
+-- Disable mouse wheel scrolling (clicking and selecting still work)
+for _, k in ipairs { 'Up', 'Down', 'Left', 'Right' } do
+  map({ 'n', 'i', 'v', 'x', 'o', 't' }, '<ScrollWheel' .. k .. '>', '<Nop>')
+  map({ 'n', 'i', 'v', 'x', 'o', 't' }, '<S-ScrollWheel' .. k .. '>', '<Nop>')
+  map({ 'n', 'i', 'v', 'x', 'o', 't' }, '<C-ScrollWheel' .. k .. '>', '<Nop>')
+end
+
 -- Keep the cursor centered while scrolling/searching
 map('n', '<C-d>', '<C-d>zz')
 map('n', '<C-u>', '<C-u>zz')
@@ -27,6 +34,29 @@ map('x', 'J', ":m '>+1<CR>gv=gv", { desc = 'Move selection down', silent = true 
 map('x', 'K', ":m '<-2<CR>gv=gv", { desc = 'Move selection up', silent = true })
 map('x', 'y', 'y`]', { desc = 'Yank and move cursor to end of selection' })
 keys.top('p', [["_dP]], 'Paste without overwriting register', { mode = 'x' })
+
+-- Delete every whole-word occurrence of the word under the cursor in the buffer
+keys.map('code', 'w', function()
+  local word = vim.fn.expand '<cword>'
+  if word == '' then return end
+  local view = vim.fn.winsaveview()
+  vim.cmd(('keeppatterns %%s/\\<%s\\>//ge'):format(vim.fn.escape(word, [[/\\]])))
+  vim.fn.winrestview(view)
+end, 'Delete word under cursor everywhere')
+
+-- On `op.a`: strip the `op.` prefix from every whole `op.a` in the buffer (leaves `op.b` alone)
+keys.map('code', 'W', function()
+  local saved = vim.bo.iskeyword
+  vim.opt_local.iskeyword:append '.'
+  local word = vim.fn.expand '<cword>'
+  vim.bo.iskeyword = saved
+  local prefix, rest = word:match '^(.*%.)([^.]+)$'
+  if not prefix then return vim.notify('No dotted name under cursor', vim.log.levels.WARN) end
+  local view = vim.fn.winsaveview()
+  local esc = function(str) return vim.fn.escape(str, [[/\]]) end
+  vim.cmd(('keeppatterns %%s/\\V\\<%s\\ze%s\\>//ge'):format(esc(prefix), esc(rest)))
+  vim.fn.winrestview(view)
+end, 'Strip prefix of dotted name everywhere')
 
 -- Windows
 -- <C-hjkl> focus maps live in plugins/navigation.lua (vim-tmux-navigator)

@@ -29,7 +29,7 @@ end
 
 -- Layout: global maps
 local function has(lhs, mode) return vim.fn.maparg(lhs, mode or 'n') ~= '' end
-for _, lhs in ipairs { '<leader>cf', '<leader>xd', '<leader>ma', '<leader>mm', '<leader>1', '<leader>e', '<leader>sf' } do
+for _, lhs in ipairs { '<leader>cf', '<leader>cw', '<leader>cW', '<leader>xd', '<leader>ma', '<leader>mm', '<leader>1', '<leader>e', '<leader>sf' } do
   check(has(lhs), 'missing ' .. lhs)
 end
 for _, lhs in ipairs { '<leader>f', '<leader>q', '<leader>a', '<leader>cd', '<leader>sd', '<C-e>', '<leader>ca', '<leader>cr' } do
