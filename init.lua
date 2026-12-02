@@ -6,7 +6,7 @@ vim.g.mapleader = ' '
 vim.g.maplocalleader = ','
 
 -- Set to true if your terminal uses a Nerd Font (enables icons)
-vim.g.have_nerd_font = false
+vim.g.have_nerd_font = true
 
 require 'config.options'
 require 'config.diagnostics'

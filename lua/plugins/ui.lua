@@ -65,7 +65,7 @@ require('which-key').setup {
     col = 0.5,
     no_overlap = false,
     width = { min = 60, max = 100 }, -- fit the content instead of spanning the screen
-    border = { '┏', '━', '┓', '┃', '┛', '━', '┗', '┃' }, -- heavy box-drawing lines: bold, same thickness on every side (unlike half-block glyphs), square corners
+    border = 'rounded', -- ╭─╮ rounded corners
     padding = { 1, 2 }, -- 1 row ≈ 2 columns on screen, so the margin looks even on all sides
   },
   icons = { mappings = true, rules = false }, -- mappings: only the colored group bullets from keys.lua (rules = false: no nerd-font glyphs)
@@ -84,12 +84,45 @@ require('config.keys').top('?', function() require('which-key').show { global = 
 require('guess-indent').setup {}
 require('ibl').setup {}
 -- Scope-start line: a terminal can't draw a thick underline, so mark it with a bold, vivid blue background instead
-local function scope_start() vim.api.nvim_set_hl(0, '@ibl.scope.underline.1', { bg = '#076678', bold = true }) end
+local scope_bg = '#076678'
+local function scope_start()
+  vim.api.nvim_set_hl(0, '@ibl.scope.underline.1', { bg = scope_bg, bold = true })
+  vim.api.nvim_set_hl(0, 'UserScopeCap', { fg = scope_bg }) -- caps: same color as the marker, no background
+end
 scope_start()
 vim.api.nvim_create_autocmd(
   'ColorScheme',
   { group = vim.api.nvim_create_augroup('user-ibl-underline', { clear = true }), desc = 'Reapply scope-start style', callback = scope_start }
 )
+
+-- Round the marker: a terminal can't round a background, so add half-circle caps (Nerd Font) at both ends of ibl's scope-start highlight
+if vim.g.have_nerd_font then
+  local cap_ns = vim.api.nvim_create_namespace 'user-scope-caps'
+  local function draw_caps(buf)
+    if not vim.api.nvim_buf_is_valid(buf) then return end
+    vim.api.nvim_buf_clear_namespace(buf, cap_ns, 0, -1)
+    local ibl_ns = vim.api.nvim_get_namespaces()['indent_blankline']
+    if not ibl_ns then return end
+    for _, mark in ipairs(vim.api.nvim_buf_get_extmarks(buf, ibl_ns, 0, -1, { details = true })) do
+      local row, col, d = mark[2], mark[3], mark[4]
+      if d.hl_group == '@ibl.scope.underline.1' and d.end_col then
+        vim.api.nvim_buf_set_extmark(buf, cap_ns, row, d.end_col, { virt_text = { { '\u{e0b4}', 'UserScopeCap' } }, virt_text_pos = 'inline' })
+        if col > 0 then
+          vim.api.nvim_buf_set_extmark(buf, cap_ns, row, col - 1, { virt_text = { { '\u{e0b6}', 'UserScopeCap' } }, virt_text_pos = 'overlay' })
+        else
+          vim.api.nvim_buf_set_extmark(buf, cap_ns, row, 0, { virt_text = { { '\u{e0b6}', 'UserScopeCap' } }, virt_text_pos = 'inline' })
+        end
+      end
+    end
+  end
+  vim.api.nvim_create_autocmd({ 'CursorMoved', 'CursorMovedI', 'BufEnter', 'TextChanged' }, {
+    group = vim.api.nvim_create_augroup('user-scope-caps', { clear = true }),
+    desc = 'Draw rounded caps on the scope-start marker',
+    callback = function(ev)
+      vim.defer_fn(function() draw_caps(ev.buf) end, 30)
+    end, -- after ibl has redrawn
+  })
+end
 require('todo-comments').setup { signs = false }
 vim.keymap.set('n', ']t', function() require('todo-comments').jump_next() end, { desc = 'Next todo comment' })
 vim.keymap.set('n', '[t', function() require('todo-comments').jump_prev() end, { desc = 'Previous todo comment' })

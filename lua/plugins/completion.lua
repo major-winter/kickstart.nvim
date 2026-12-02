@@ -13,7 +13,10 @@ require('blink.cmp').setup {
   -- <Tab> accepts / jumps through snippets, <C-space> opens the menu, <C-e> hides it
   keymap = { preset = 'super-tab' },
   appearance = { nerd_font_variant = 'mono' },
-  completion = { documentation = { auto_show = false, auto_show_delay_ms = 500 } },
+  completion = {
+    menu = { border = 'rounded' },
+    documentation = { auto_show = false, auto_show_delay_ms = 500, window = { border = 'rounded' } },
+  },
   sources = { default = { 'lsp', 'path', 'snippets', 'buffer' } },
   snippets = { preset = 'luasnip' },
   fuzzy = { implementation = 'lua' },
