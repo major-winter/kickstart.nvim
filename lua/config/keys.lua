@@ -21,7 +21,7 @@ M.groups = {
 }
 
 -- The only keys allowed directly after <leader>: the most frequent actions
-M.top_keys = { '<leader>', '/', '?', 'e', 'j', 'J', '1', '2', '3', '4', 'p' }
+M.top_keys = { '<leader>', '/', '?', 'e', 'j', 'J', '1', '2', '3', '4', 'p', 'f', 'F', '.', 'r', 'a', '=', 'G', 'D' }
 
 local seen = {}
 

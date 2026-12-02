@@ -85,6 +85,7 @@ keys.map('tab', ']', '<cmd>tabnext<CR>', 'Next tab')
 keys.map('tab', '[', '<cmd>tabprevious<CR>', 'Previous tab')
 
 -- Diagnostics (lists live under <leader>x in plugins/navigation.lua)
+keys.top('D', vim.diagnostic.open_float, 'Line diagnostics')
 keys.map('diag', 'd', vim.diagnostic.open_float, 'Line diagnostics')
 
 -- Toggles

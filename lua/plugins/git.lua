@@ -82,6 +82,7 @@ require('gitsigns').setup {
 }
 
 -- Fugitive
+keys.top('G', '<cmd>Git<CR>', 'Git status')
 keys.map('git', 's', '<cmd>Git<CR>', 'Status')
 keys.map('git', 'b', '<cmd>Git blame<CR>', 'Blame file')
 keys.map('git', 'l', '<cmd>Git log --oneline<CR>', 'Log')

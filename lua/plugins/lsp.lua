@@ -79,6 +79,9 @@ vim.api.nvim_create_autocmd('LspAttach', {
     -- Actions (LSP lives under gr*, Neovim's own convention)
     map('grn', vim.lsp.buf.rename, 'Rename')
     map('gra', vim.lsp.buf.code_action, 'Code action', { 'n', 'x' })
+    -- Frequent actions, also reachable straight from <Space>
+    require('config.keys').top('r', vim.lsp.buf.rename, 'LSP: Rename symbol', { buffer = buf })
+    require('config.keys').top('a', vim.lsp.buf.code_action, 'LSP: Code action', { buffer = buf, mode = { 'n', 'x' } })
 
     local client = vim.lsp.get_client_by_id(event.data.client_id)
 

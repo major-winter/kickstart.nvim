@@ -31,6 +31,7 @@ require('conform').setup {
     json = { 'prettierd', 'prettier', stop_after_first = true },
   },
 }
+require('config.keys').top('=', function() require('conform').format { async = true } end, 'Format buffer', { mode = { 'n', 'v' } })
 require('config.keys').map('code', 'f', function() require('conform').format { async = true } end, 'Format buffer', { mode = { 'n', 'v' } })
 
 -- Linting

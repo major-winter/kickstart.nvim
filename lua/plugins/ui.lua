@@ -41,7 +41,14 @@ require('which-key').setup {
     border = { '╭', '▄', '╮', '▌', '╯', '▀', '╰', '▐' }, -- clockwise from top-left; arc corners meet the outer edge of the half-block frame
   },
   icons = { mappings = vim.g.have_nerd_font },
-  spec = vim.list_extend(require('config.keys').which_key_spec(), { { 'gr', group = 'LSP actions' } }),
+  spec = vim.list_extend(require('config.keys').which_key_spec(), {
+    { 'gr', group = 'LSP actions' },
+    -- Rarely used: still mapped (navigation.lua), just not listed in the popup
+    { '<leader>1', hidden = true },
+    { '<leader>2', hidden = true },
+    { '<leader>3', hidden = true },
+    { '<leader>4', hidden = true },
+  }),
 }
 
 require('config.keys').top('?', function() require('which-key').show { global = false } end, 'Buffer-local keymaps')

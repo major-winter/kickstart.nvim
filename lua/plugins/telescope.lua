@@ -41,6 +41,10 @@ keys.top(
   'Fuzzy search in buffer'
 )
 
+keys.top('f', builtin.find_files, 'Find files')
+keys.top('F', builtin.live_grep, 'Grep')
+keys.top('.', builtin.oldfiles, 'Recent files')
+
 search('f', builtin.find_files, 'Files')
 search('g', builtin.live_grep, 'Grep')
 search('w', builtin.grep_string, 'Current word', { mode = { 'n', 'v' } })
