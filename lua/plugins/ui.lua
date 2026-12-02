@@ -83,6 +83,13 @@ require('config.keys').top('?', function() require('which-key').show { global = 
 
 require('guess-indent').setup {}
 require('ibl').setup {}
+-- Scope-start line: a terminal can't draw a thick underline, so mark it with a bold, vivid blue background instead
+local function scope_start() vim.api.nvim_set_hl(0, '@ibl.scope.underline.1', { bg = '#076678', bold = true }) end
+scope_start()
+vim.api.nvim_create_autocmd(
+  'ColorScheme',
+  { group = vim.api.nvim_create_augroup('user-ibl-underline', { clear = true }), desc = 'Reapply scope-start style', callback = scope_start }
+)
 require('todo-comments').setup { signs = false }
 vim.keymap.set('n', ']t', function() require('todo-comments').jump_next() end, { desc = 'Next todo comment' })
 vim.keymap.set('n', '[t', function() require('todo-comments').jump_prev() end, { desc = 'Previous todo comment' })
