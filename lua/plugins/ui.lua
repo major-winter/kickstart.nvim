@@ -24,6 +24,11 @@ require('gruvbox').setup {
     WhichKeyNormal = { bg = '#504945' },
     -- Border drawn with half-block/quadrant glyphs: the glyph half is fg (yellow), the rest is bg (editor color), giving a half-cell yellow frame with chamfered corners
     WhichKeyBorder = { fg = '#fabd2f', bg = '#1d2021' },
+    -- fidget notification dialog: vivid blue background with a yellow frame
+    FidgetNormal = { fg = '#ebdbb2', bg = '#076678' },
+    FidgetBorder = { fg = '#fabd2f', bg = '#076678' },
+    FidgetTitle = { fg = '#fabd2f', bg = '#076678', bold = true },
+    FidgetTask = { fg = '#ebdbb2', bg = '#076678' },
     WhichKeyTitle = { fg = '#fabd2f', bg = '#504945', bold = true },
   },
 }

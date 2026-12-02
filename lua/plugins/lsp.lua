@@ -8,7 +8,23 @@ vim.pack.add {
   gh 'WhoIsSethDaniel/mason-tool-installer.nvim',
 }
 
-require('fidget').setup {} -- LSP progress
+-- LSP progress + vim.notify popups, shown as a bordered dialog in the upper-right corner
+require('fidget').setup {
+  progress = { display = { render_limit = 5 } },
+  notification = {
+    override_vim_notify = true,
+    window = {
+      align = 'top',
+      border = 'rounded',
+      winblend = 0,
+      normal_hl = 'FidgetNormal',
+      border_hl = 'FidgetBorder',
+      max_width = 60,
+      x_padding = 1,
+      y_padding = 1,
+    },
+  },
+}
 
 -- Implementation -> interface: LSP has no "go to super" request, so ask for references of the symbol under the cursor and keep
 -- the hits that sit on the name of an interface / abstract-class member signature (treesitter decides which ones those are).
