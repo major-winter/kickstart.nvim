@@ -4,20 +4,20 @@
 -- Add a group by adding one entry to M.groups; which-key picks it up automatically.
 local M = {}
 
----@type table<string, { key: string, name: string }>
+---@type table<string, { key: string, name: string, color: string }> color = which-key icon color for the group's bullet
 M.groups = {
-  search = { key = 's', name = 'Search' },
-  git = { key = 'g', name = 'Git' },
-  hunk = { key = 'h', name = 'Git hunk' },
-  code = { key = 'c', name = 'Code' },
-  diag = { key = 'x', name = 'Diagnostics & lists' },
-  debug = { key = 'd', name = 'Debug' },
-  toggle = { key = 't', name = 'Toggle' },
-  marks = { key = 'm', name = 'Marks' },
-  window = { key = 'w', name = 'Window' },
-  buffer = { key = 'b', name = 'Buffer' },
-  tab = { key = '<Tab>', name = 'Tab' },
-  session = { key = 'S', name = 'Session' },
+  search = { key = 's', name = 'Search', color = 'azure' },
+  git = { key = 'g', name = 'Git', color = 'orange' },
+  hunk = { key = 'h', name = 'Git hunk', color = 'yellow' },
+  code = { key = 'c', name = 'Code', color = 'green' },
+  diag = { key = 'x', name = 'Diagnostics & lists', color = 'red' },
+  debug = { key = 'd', name = 'Debug', color = 'purple' },
+  toggle = { key = 't', name = 'Toggle', color = 'cyan' },
+  marks = { key = 'm', name = 'Marks', color = 'orange' },
+  window = { key = 'w', name = 'Window', color = 'azure' },
+  buffer = { key = 'b', name = 'Buffer', color = 'green' },
+  tab = { key = '<Tab>', name = 'Tab', color = 'cyan' },
+  session = { key = 'S', name = 'Session', color = 'purple' },
 }
 
 -- The only keys allowed directly after <leader>: the most frequent actions
@@ -72,7 +72,7 @@ end
 function M.which_key_spec()
   local spec = {}
   for _, g in pairs(M.groups) do
-    table.insert(spec, { '<leader>' .. g.key, group = g.name, mode = { 'n', 'v' } })
+    table.insert(spec, { '<leader>' .. g.key, group = g.name, mode = { 'n', 'v' }, icon = { icon = '●', color = g.color } })
   end
   return spec
 end

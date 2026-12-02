@@ -14,38 +14,61 @@ require('gruvbox').setup {
   contrast = 'hard',
   italic = { comments = true },
   overrides = {
-    CursorLine = { bg = '#504945' }, -- bg2: easier to see than the default bg1
-    CursorLineNr = { fg = '#fabd2f', bg = '#504945', bold = true },
+    CursorLine = { bg = '#665c54' }, -- bg2: easier to see than the default bg1
+    CursorLineNr = { fg = '#fabd2f', bg = '#665c54', bold = true },
     -- Explicit fg/bg so the character under the block cursor stays readable
     Cursor = { fg = '#1d2021', bg = '#d65d0e', reverse = false },
     lCursor = { fg = '#1d2021', bg = '#d65d0e', reverse = false },
     TermCursor = { fg = '#1d2021', bg = '#d65d0e', reverse = false },
-    -- which-key popup: lighter background + yellow frame so it stands out from the buffer and other floats
-    WhichKeyNormal = { bg = '#504945' },
-    -- Border drawn with half-block/quadrant glyphs: the glyph half is fg (yellow), the rest is bg (editor color), giving a half-cell yellow frame with chamfered corners
-    WhichKeyBorder = { fg = '#fabd2f', bg = '#1d2021' },
+    -- which-key popup: lighter solid panel so it stands out from the buffer
+    WhichKeyNormal = { bg = '#665c54' },
+    WhichKeyBorder = { fg = '#fabd2f', bg = '#665c54' },
     -- fidget notification dialog: vivid blue background with a yellow frame
     FidgetNormal = { fg = '#ebdbb2', bg = '#076678' },
     FidgetBorder = { fg = '#fabd2f', bg = '#076678' },
     FidgetTitle = { fg = '#fabd2f', bg = '#076678', bold = true },
     FidgetTask = { fg = '#ebdbb2', bg = '#076678' },
-    WhichKeyTitle = { fg = '#fabd2f', bg = '#504945', bold = true },
+    -- bold text; explicit fg (same colors the gruvbox links resolve to) so bold doesn't drop them
+    WhichKey = { fg = '#b8bb26', bg = '#665c54', bold = true },
+    WhichKeyGroup = { fg = '#fb4934', bg = '#665c54', bold = true },
+    WhichKeyDesc = { fg = '#ebdbb2', bg = '#665c54', bold = true },
+    WhichKeySeparator = { fg = '#bdae93', bg = '#665c54', bold = true },
+    WhichKeyValue = { fg = '#bdae93', bg = '#665c54', bold = true },
+    -- group bullets: one color per group (see keys.lua)
+    WhichKeyIconAzure = { fg = '#83a598', bg = '#665c54' },
+    WhichKeyIconOrange = { fg = '#fe8019', bg = '#665c54' },
+    WhichKeyIconYellow = { fg = '#fabd2f', bg = '#665c54' },
+    WhichKeyIconGreen = { fg = '#b8bb26', bg = '#665c54' },
+    WhichKeyIconRed = { fg = '#fb4934', bg = '#665c54' },
+    WhichKeyIconPurple = { fg = '#d3869b', bg = '#665c54' },
+    WhichKeyIconCyan = { fg = '#8ec07c', bg = '#665c54' },
+    WhichKeyIconGrey = { fg = '#bdae93', bg = '#665c54' },
+    WhichKeyIcon = { fg = '#bdae93', bg = '#665c54' },
+    WhichKeyTitle = { fg = '#fabd2f', bg = '#665c54', bold = true },
   },
 }
 vim.o.background = 'dark'
 vim.cmd.colorscheme 'gruvbox'
 
 -- Show pending keybinds
+-- Cluster groups by bullet color (cool -> warm) so same-colored groups sit next to each other
+local color_rank = {}
+for i, c in ipairs { 'Azure', 'Cyan', 'Green', 'Yellow', 'Orange', 'Red', 'Purple' } do
+  color_rank['WhichKeyIcon' .. c] = i
+end
+
 require('which-key').setup {
   delay = 0,
+  sort = { 'local', 'order', 'group', function(item) return color_rank[item.icon_hl] or 99 end, 'alphanum', 'mod' },
   win = {
     row = 0.5, -- centered (fractions of the free space); the popup may cover the cursor
     col = 0.5,
     no_overlap = false,
     width = { min = 60, max = 100 }, -- fit the content instead of spanning the screen
-    border = { '╭', '▄', '╮', '▌', '╯', '▀', '╰', '▐' }, -- clockwise from top-left; arc corners meet the outer edge of the half-block frame
+    border = { '┏', '━', '┓', '┃', '┛', '━', '┗', '┃' }, -- heavy box-drawing lines: bold, same thickness on every side (unlike half-block glyphs), square corners
+    padding = { 1, 2 }, -- 1 row ≈ 2 columns on screen, so the margin looks even on all sides
   },
-  icons = { mappings = vim.g.have_nerd_font },
+  icons = { mappings = true, rules = false }, -- mappings: only the colored group bullets from keys.lua (rules = false: no nerd-font glyphs)
   spec = vim.list_extend(require('config.keys').which_key_spec(), {
     { 'gr', group = 'LSP actions' },
     -- Rarely used: still mapped (navigation.lua), just not listed in the popup
