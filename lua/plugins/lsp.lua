@@ -10,6 +10,53 @@ vim.pack.add {
 
 require('fidget').setup {} -- LSP progress
 
+-- Implementation -> interface: LSP has no "go to super" request, so ask for references of the symbol under the cursor and keep
+-- the hits that sit on the name of an interface / abstract-class member signature (treesitter decides which ones those are).
+local signature_types = { method_signature = true, property_signature = true, abstract_method_signature = true }
+
+---@param loc lsp.Location|lsp.LocationLink
+---@param encoding string
+local function is_signature_name(loc, encoding)
+  local range = loc.range or loc.targetSelectionRange
+  local bufnr = vim.uri_to_bufnr(loc.uri or loc.targetUri)
+  vim.fn.bufload(bufnr)
+  local row = range.start.line
+  local line = vim.api.nvim_buf_get_lines(bufnr, row, row + 1, false)[1] or ''
+  local col = vim.str_byteindex(line, encoding, range.start.character, false)
+  -- bufload() does not necessarily run filetype detection, so resolve the parser language from the file name
+  local lang = vim.treesitter.language.get_lang(vim.filetype.match { filename = vim.uri_to_fname(loc.uri or loc.targetUri) } or '')
+  local ok, node = pcall(function()
+    vim.treesitter.get_parser(bufnr, lang):parse()
+    return vim.treesitter.get_node { bufnr = bufnr, pos = { row, col }, lang = lang }
+  end)
+  local parent = ok and node and node:parent()
+  local name = parent and signature_types[parent:type()] and parent:field('name')[1]
+  return name ~= nil and name ~= false and name:id() == node:id()
+end
+
+local function goto_interface_declaration()
+  local client = vim.lsp.get_clients({ bufnr = 0, method = 'textDocument/references' })[1]
+  if not client then return vim.notify('No LSP client with references support', vim.log.levels.WARN) end
+  local params = vim.lsp.util.make_position_params(0, client.offset_encoding)
+  params.context = { includeDeclaration = true }
+  client:request('textDocument/references', params, function(err, result)
+    if err then return vim.notify(err.message, vim.log.levels.ERROR) end
+    local hits = vim.tbl_filter(function(loc) return is_signature_name(loc, client.offset_encoding) end, result or {})
+    if #hits == 0 then return vim.notify('No interface declaration found for this symbol', vim.log.levels.INFO) end
+    local function open(loc)
+      vim.cmd "normal! m'"
+      vim.lsp.util.show_document(loc, client.offset_encoding, { focus = true })
+    end
+    if #hits == 1 then return open(hits[1]) end
+    vim.ui.select(hits, {
+      prompt = 'Interface declarations',
+      format_item = function(loc) return ('%s:%d'):format(vim.fn.fnamemodify(vim.uri_to_fname(loc.uri), ':~:.'), loc.range.start.line + 1) end,
+    }, function(loc)
+      if loc then open(loc) end
+    end)
+  end, 0)
+end
+
 vim.api.nvim_create_autocmd('LspAttach', {
   group = vim.api.nvim_create_augroup('user-lsp-attach', { clear = true }),
   callback = function(event)
@@ -24,6 +71,7 @@ vim.api.nvim_create_autocmd('LspAttach', {
     map('grr', pick 'lsp_references', 'Go to references')
     map('gri', pick 'lsp_implementations', 'Go to implementation')
     map('grt', pick 'lsp_type_definitions', 'Go to type definition')
+    map('grI', goto_interface_declaration, 'Go to interface declaration (from implementation)')
     map('grD', vim.lsp.buf.declaration, 'Go to declaration')
     map('gO', pick 'lsp_document_symbols', 'Document symbols')
     map('gW', pick 'lsp_dynamic_workspace_symbols', 'Workspace symbols')
@@ -136,16 +184,22 @@ end
 --   anything else              -> ts_ls
 ---@param bufnr integer
 ---@return integer major version of the workspace's typescript, 0 if none
-local function workspace_ts_major(bufnr)
+---@return string? dir the directory whose node_modules holds that typescript
+local function workspace_ts(bufnr)
   for dir in vim.fs.parents(vim.api.nvim_buf_get_name(bufnr)) do
     local pkg = vim.fs.joinpath(dir, 'node_modules/typescript/package.json')
     if vim.uv.fs_stat(pkg) then
       local decoded = vim.json.decode(table.concat(vim.fn.readfile(pkg), '\n'), { luanil = { object = true } })
-      return tonumber((decoded.version or ''):match '^(%d+)') or 0
+      return tonumber((decoded.version or ''):match '^(%d+)') or 0, dir
     end
   end
   return 0
 end
+
+-- tsgo's root_dir is the package-manager root, which can hold an older typescript than the package being edited
+-- (monorepo). Remember which workspace's `tsc` triggered the attach so cmd runs the TS 7 binary, not the root's.
+---@type table<string, string> root_dir -> path of the TS >= 7 `tsc`
+local native_tsc = {}
 
 ---@param name string
 ---@param native boolean attach only when the workspace uses native TypeScript
@@ -153,7 +207,12 @@ local function gate_by_ts_version(name, native)
   local orig = vim.lsp.config[name].root_dir
   vim.lsp.config(name, {
     root_dir = function(bufnr, on_dir)
-      if (workspace_ts_major(bufnr) >= 7) == native then orig(bufnr, on_dir) end
+      local major, dir = workspace_ts(bufnr)
+      if (major >= 7) ~= native then return end
+      orig(bufnr, function(root)
+        if native and dir then native_tsc[root] = vim.fs.joinpath(dir, 'node_modules/.bin/tsc') end
+        on_dir(root)
+      end)
     end,
   })
 end
@@ -162,7 +221,7 @@ gate_by_ts_version('ts_ls', false)
 gate_by_ts_version('tsgo', true)
 vim.lsp.config('tsgo', {
   cmd = function(dispatchers, config)
-    local tsc = vim.fs.joinpath(config.root_dir, 'node_modules/.bin/tsc')
+    local tsc = native_tsc[config.root_dir] or vim.fs.joinpath(config.root_dir, 'node_modules/.bin/tsc')
     return vim.lsp.rpc.start({ tsc, '--lsp', '--stdio' }, dispatchers)
   end,
 })
