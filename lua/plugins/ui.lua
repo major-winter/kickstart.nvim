@@ -20,6 +20,11 @@ require('gruvbox').setup {
     Cursor = { fg = '#1d2021', bg = '#d65d0e', reverse = false },
     lCursor = { fg = '#1d2021', bg = '#d65d0e', reverse = false },
     TermCursor = { fg = '#1d2021', bg = '#d65d0e', reverse = false },
+    -- which-key popup: lighter background + yellow frame so it stands out from the buffer and other floats
+    WhichKeyNormal = { bg = '#504945' },
+    -- Border drawn with half-block/quadrant glyphs: the glyph half is fg (yellow), the rest is bg (editor color), giving a half-cell yellow frame with chamfered corners
+    WhichKeyBorder = { fg = '#fabd2f', bg = '#1d2021' },
+    WhichKeyTitle = { fg = '#fabd2f', bg = '#504945', bold = true },
   },
 }
 vim.o.background = 'dark'
@@ -28,6 +33,13 @@ vim.cmd.colorscheme 'gruvbox'
 -- Show pending keybinds
 require('which-key').setup {
   delay = 0,
+  win = {
+    row = 0.5, -- centered (fractions of the free space); the popup may cover the cursor
+    col = 0.5,
+    no_overlap = false,
+    width = { min = 60, max = 100 }, -- fit the content instead of spanning the screen
+    border = { '╭', '▄', '╮', '▌', '╯', '▀', '╰', '▐' }, -- clockwise from top-left; arc corners meet the outer edge of the half-block frame
+  },
   icons = { mappings = vim.g.have_nerd_font },
   spec = vim.list_extend(require('config.keys').which_key_spec(), { { 'gr', group = 'LSP actions' } }),
 }
