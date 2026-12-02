@@ -8,6 +8,24 @@ vim.pack.add {
   gh 'WhoIsSethDaniel/mason-tool-installer.nvim',
 }
 
+-- Identical notifications are merged into one "(Nx) msg" popup; make them expire together (at the newest one's time)
+-- instead of ticking the count down one by one. Runs before fidget prunes expired items on every tick.
+local fidget_model = require 'fidget.notification.model'
+local fidget_tick = fidget_model.tick
+fidget_model.tick = function(now, state)
+  for _, group in ipairs(state.groups) do
+    local latest = {}
+    for _, item in ipairs(group.items) do
+      local key = item.content_key
+      if key and item.expires_at > (latest[key] or 0) then latest[key] = item.expires_at end
+    end
+    for _, item in ipairs(group.items) do
+      if item.content_key then item.expires_at = latest[item.content_key] end
+    end
+  end
+  return fidget_tick(now, state)
+end
+
 -- LSP progress + vim.notify popups, shown as a bordered dialog in the upper-right corner
 require('fidget').setup {
   progress = { display = { render_limit = 5 } },
@@ -90,6 +108,11 @@ vim.api.nvim_create_autocmd('LspAttach', {
     map('grI', goto_interface_declaration, 'Go to interface declaration (from implementation)')
     map('grD', vim.lsp.buf.declaration, 'Go to declaration')
     map('gO', pick 'lsp_document_symbols', 'Document symbols')
+    map(
+      'grf',
+      function() require('telescope.builtin').lsp_document_symbols { symbols = { 'Function', 'Method', 'Constructor' } } end,
+      'Functions and methods in file'
+    )
     map('gW', pick 'lsp_dynamic_workspace_symbols', 'Workspace symbols')
 
     -- Actions (LSP lives under gr*, Neovim's own convention)

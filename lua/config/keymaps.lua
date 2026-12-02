@@ -9,6 +9,20 @@ map({ 'n', 'i', 'x' }, '<C-s>', '<cmd>write<CR><Esc>', { desc = 'Save file' })
 map('n', 'Q', '<Nop>') -- no Ex mode
 map('t', '<Esc><Esc>', '<C-\\><C-n>', { desc = 'Exit terminal mode' })
 
+-- `gr` is Neovim's built-in "virtual replace char", and also the prefix of the LSP maps (grr, gra, grn, ...). If the second key
+-- arrives after 'timeoutlen' (or no such map exists in this buffer), Neovim falls back to the built-in and the next key replaces
+-- the character under the cursor. Take over `gr`: wait for the next key as long as it takes, run the matching `gr*` map, and
+-- never replace a character. Plain `r` is untouched.
+map('n', 'gr', function()
+  local c = vim.fn.getcharstr()
+  local m = vim.fn.maparg('gr' .. c, 'n', false, true)
+  if m.callback then
+    m.callback()
+  elseif m.rhs and m.rhs ~= '' then
+    vim.api.nvim_feedkeys(vim.keycode(m.rhs), 'm', false)
+  end
+end, { desc = 'LSP prefix (never replaces a character)' })
+
 -- Wrapped lines: move by screen line unless a count is given
 map({ 'n', 'x' }, 'j', "v:count == 0 ? 'gj' : 'j'", { expr = true, silent = true })
 map({ 'n', 'x' }, 'k', "v:count == 0 ? 'gk' : 'k'", { expr = true, silent = true })
