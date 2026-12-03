@@ -35,6 +35,67 @@ local builtin = require 'telescope.builtin'
 local keys = require 'config.keys'
 local function search(key, rhs, desc, opts) keys.map('search', key, rhs, desc, opts) end
 
+-- Find files inside one directory (starts at the current file's directory).
+-- In the picker: <C-b> moves to the parent directory, <C-f> goes forward again (undoes <C-b>), <C-g> picks a subdirectory to move into.
+local find_in_dir
+local forward_dirs = {} -- directories left via <C-b>, most recent last
+local function pick_subdir(dir)
+  local action_state = require 'telescope.actions.state'
+  local conf = require('telescope.config').values
+  require('telescope.pickers')
+    .new({}, {
+      prompt_title = 'Go to directory in ' .. vim.fn.fnamemodify(dir, ':~'),
+      finder = require('telescope.finders').new_oneshot_job({ 'fd', '--type', 'd', '--hidden', '--exclude', '.git' }, { cwd = dir }),
+      sorter = conf.generic_sorter {},
+      attach_mappings = function(prompt_bufnr)
+        actions.select_default:replace(function()
+          local selection = action_state.get_selected_entry()
+          actions.close(prompt_bufnr)
+          if selection then
+            forward_dirs = {}
+            find_in_dir(vim.fs.joinpath(dir, selection[1]))
+          end
+        end)
+        return true
+      end,
+    })
+    :find()
+end
+
+find_in_dir = function(dir)
+  dir = vim.fs.normalize(dir)
+  builtin.find_files {
+    cwd = dir,
+    prompt_title = 'Files in ' .. vim.fn.fnamemodify(dir, ':~') .. '  (<C-b> up, <C-f> forward, <C-g> into)',
+    attach_mappings = function(_, map)
+      map({ 'i', 'n' }, '<C-b>', function(prompt_bufnr)
+        local parent = vim.fs.dirname(dir)
+        if parent == dir then return end
+        actions.close(prompt_bufnr)
+        table.insert(forward_dirs, dir)
+        find_in_dir(parent)
+      end)
+      map({ 'i', 'n' }, '<C-f>', function(prompt_bufnr)
+        local next_dir = table.remove(forward_dirs)
+        if not next_dir then return vim.notify('No forward directory', vim.log.levels.INFO) end
+        actions.close(prompt_bufnr)
+        find_in_dir(next_dir)
+      end)
+      map({ 'i', 'n' }, '<C-g>', function(prompt_bufnr)
+        actions.close(prompt_bufnr)
+        pick_subdir(dir)
+      end)
+      return true
+    end,
+  }
+end
+
+local function find_in_current_dir()
+  local dir = vim.fn.expand '%:p:h'
+  forward_dirs = {}
+  find_in_dir(vim.fn.isdirectory(dir) == 1 and dir or vim.uv.cwd())
+end
+
 keys.top('<leader>', builtin.buffers, 'Find buffers')
 keys.top(
   '/',
@@ -47,6 +108,7 @@ keys.top('F', builtin.live_grep, 'Grep')
 keys.top('.', builtin.oldfiles, 'Recent files')
 
 search('f', builtin.find_files, 'Files')
+search('d', find_in_current_dir, 'Files in directory')
 search('g', builtin.live_grep, 'Grep')
 search('w', builtin.grep_string, 'Current word', { mode = { 'n', 'v' } })
 search('.', builtin.oldfiles, 'Recent files')

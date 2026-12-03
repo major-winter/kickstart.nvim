@@ -45,10 +45,11 @@ for _, lhs in ipairs {
   '<leader>1',
   '<leader>e',
   '<leader>sf',
+  '<leader>sd',
 } do
   check(has(lhs), 'missing ' .. lhs)
 end
-for _, lhs in ipairs { '<leader>q', '<leader>cd', '<leader>sd', '<C-e>', '<leader>ca', '<leader>cr' } do
+for _, lhs in ipairs { '<leader>q', '<leader>cd', '<C-e>', '<leader>ca', '<leader>cr' } do
   check(not has(lhs), 'should be removed: ' .. lhs)
 end
 
