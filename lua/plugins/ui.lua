@@ -71,6 +71,7 @@ require('which-key').setup {
   icons = { mappings = true, rules = false }, -- mappings: only the colored group bullets from keys.lua (rules = false: no nerd-font glyphs)
   spec = vim.list_extend(require('config.keys').which_key_spec(), {
     { 'gr', group = 'LSP actions' },
+    { 'gt', group = 'Go to' },
     -- Rarely used: still mapped (navigation.lua), just not listed in the popup
     { '<leader>1', hidden = true },
     { '<leader>2', hidden = true },

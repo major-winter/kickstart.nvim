@@ -104,6 +104,7 @@ vim.api.nvim_create_autocmd('LspAttach', {
     map('gd', pick 'lsp_definitions', 'Go to definition')
     map('grr', pick 'lsp_references', 'Go to references')
     map('gri', pick 'lsp_implementations', 'Go to implementation')
+    map('gI', pick 'lsp_implementations', 'Go to implementation')
     map('grt', pick 'lsp_type_definitions', 'Go to type definition')
     map('grI', goto_interface_declaration, 'Go to interface declaration (from implementation)')
     map('grD', vim.lsp.buf.declaration, 'Go to declaration')
@@ -114,6 +115,16 @@ vim.api.nvim_create_autocmd('LspAttach', {
       'Functions and methods in file'
     )
     map('gW', pick 'lsp_dynamic_workspace_symbols', 'Workspace symbols')
+
+    -- gt<key>: "go to" group (same targets as above; shadows the built-in gt next-tab, tabs live under <Tab>)
+    map('gtd', pick 'lsp_definitions', 'Go to definition')
+    map('gtr', pick 'lsp_references', 'Go to references')
+    map('gti', pick 'lsp_implementations', 'Go to implementation')
+    map('gtt', pick 'lsp_type_definitions', 'Go to type definition')
+    map('gtI', goto_interface_declaration, 'Go to interface declaration (from implementation)')
+    map('gtD', vim.lsp.buf.declaration, 'Go to declaration')
+    map('gts', pick 'lsp_document_symbols', 'Go to symbol in file')
+    map('gtw', pick 'lsp_dynamic_workspace_symbols', 'Go to symbol in workspace')
 
     -- Actions (LSP lives under gr*, Neovim's own convention)
     map('grn', vim.lsp.buf.rename, 'Rename')
