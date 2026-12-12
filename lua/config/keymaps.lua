@@ -111,3 +111,14 @@ keys.map('toggle', 'u', function()
   vim.cmd.packadd 'nvim.undotree'
   require('undotree').open { command = 'topleft 40vnew' }
 end, 'Undo tree')
+
+-- :ReloadConfig re-runs the parts of the config that are safe to re-run (diagnostics, keymaps, autocmds).
+-- Options (ui2 hook) and plugins (vim.pack) are not idempotent: use :restart for those.
+vim.api.nvim_create_user_command('ReloadConfig', function()
+  for _, name in ipairs { 'config.diagnostics', 'config.keys', 'config.keymaps', 'config.autocmds' } do
+    package.loaded[name] = nil
+    local ok, err = pcall(require, name)
+    if not ok then return vim.notify('Reload failed in ' .. name .. ':\n' .. err, vim.log.levels.ERROR) end
+  end
+  vim.notify 'Config reloaded (diagnostics, keymaps, autocmds)'
+end, { desc = 'Reload keymaps, autocmds and diagnostics' })
