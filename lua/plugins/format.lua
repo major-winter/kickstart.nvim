@@ -2,6 +2,10 @@ local gh = require('config.util').gh
 
 vim.pack.add { gh 'stevearc/conform.nvim', gh 'mfussenegger/nvim-lint' }
 
+-- markdownlint only reads a config from the project, so point both the linter and the formatter at the shared one
+-- (~/.markdownlint.json disables MD013, the 80-column line-length rule)
+local markdownlint_config = vim.fn.expand '~/.markdownlint.json'
+
 -- Formatting
 local format_on_save = {
   python = true,
@@ -29,6 +33,10 @@ require('conform').setup {
     javascriptreact = { 'prettierd', 'prettier', stop_after_first = true },
     typescriptreact = { 'prettierd', 'prettier', stop_after_first = true },
     json = { 'prettierd', 'prettier', stop_after_first = true },
+    markdown = { 'markdownlint' }, -- `markdownlint --fix`: repairs spacing rules (blank lines around headings/lists, ...)
+  },
+  formatters = {
+    markdownlint = { prepend_args = { '--config', markdownlint_config } },
   },
 }
 require('config.keys').top('=', function() require('conform').format { async = true } end, 'Format buffer', { mode = { 'n', 'v' } })
@@ -36,6 +44,7 @@ require('config.keys').map('code', 'f', function() require('conform').format { a
 
 -- Linting
 local lint = require 'lint'
+lint.linters.markdownlint.args = { '--config', markdownlint_config, '--stdin' }
 lint.linters_by_ft = {
   markdown = { 'markdownlint' },
   javascript = { 'eslint_d' },

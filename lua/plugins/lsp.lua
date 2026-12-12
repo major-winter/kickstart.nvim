@@ -31,18 +31,62 @@ require('fidget').setup {
   progress = { display = { render_limit = 5 } },
   notification = {
     override_vim_notify = true,
+    -- Wrap messages wider than the window instead of cutting them off (fidget's default is to truncate)
+    view = { reflow = 'hard' },
     window = {
       align = 'top',
       border = 'rounded',
       winblend = 0,
       normal_hl = 'FidgetNormal',
       border_hl = 'FidgetBorder',
-      max_width = 60,
+      max_width = 80,
       x_padding = 1,
       y_padding = 1,
     },
   },
 }
+
+-- fidget's own reflow ('hard') splits by character count, so it breaks words mid-word and lets double-width characters (CJK, emoji)
+-- overflow the window, where they get cut off. Pre-wrap messages at word boundaries by display width before handing them to fidget.
+-- Words wider than a line (long paths, CJK text without spaces) are split per character. The width leaves room for fidget's margin
+-- and the level annote ("WARN") that is printed on the first line.
+local notify = vim.notify
+local function wrap(line, width)
+  local out, cur, cur_w, last_space = {}, '', 0, nil
+  for _, ch in ipairs(vim.fn.split(line, '\\zs')) do
+    local w = vim.fn.strdisplaywidth(ch)
+    if cur_w + w > width then
+      if ch:match '%s' then
+        -- the overflowing character is a space: break right here
+        table.insert(out, cur)
+        cur, cur_w, last_space = '', 0, nil
+        goto continue
+      elseif last_space then
+        table.insert(out, vim.trim(cur:sub(1, last_space)))
+        cur = cur:sub(last_space + 1)
+        cur_w = vim.fn.strdisplaywidth(cur)
+      else
+        table.insert(out, cur)
+        cur, cur_w = '', 0
+      end
+      last_space = nil
+    end
+    cur, cur_w = cur .. ch, cur_w + w
+    if ch:match '%s' then last_space = #cur end
+    ::continue::
+  end
+  table.insert(out, cur)
+  return table.concat(out, '\n')
+end
+
+vim.notify = function(msg, level, opts)
+  if type(msg) == 'string' then
+    local width = require('fidget.notification.window').max_width() - 10
+    local lines = vim.tbl_map(function(l) return wrap(l, width) end, vim.split(msg, '\n', { plain = true }))
+    msg = table.concat(lines, '\n')
+  end
+  return notify(msg, level, opts)
+end
 
 -- Implementation -> interface: LSP has no "go to super" request, so ask for references of the symbol under the cursor and keep
 -- the hits that sit on the name of an interface / abstract-class member signature (treesitter decides which ones those are).
@@ -165,6 +209,7 @@ local servers = {
     settings = { implicitProjectConfiguration = { checkJs = true } },
   },
   jsonls = {},
+  marksman = {}, -- Markdown: code actions (table of contents), link/heading navigation, rename
   ruff = {},
   stylua = {}, -- not an LSP: installed through the same list, used by conform
   basedpyright = {
