@@ -16,6 +16,27 @@ o.list = true
 vim.opt.listchars = { tab = '» ', trail = '·', nbsp = '␣' }
 vim.opt.shortmess:append 'cI' -- no intro screen, no completion messages
 
+-- Messages: experimental ui2 floats vim.notify/echo in a "msg" window (no-op without a UI, e.g. headless)
+local ui2 = require 'vim._core.ui2'
+ui2.enable { msg = { targets = { default = 'msg' } } }
+
+-- ui2 hardcodes the msg window to the bottom-right; re-anchor it to the top-right after every reposition.
+if ui2.msg then
+  local set_pos = ui2.msg.set_pos
+  ui2.msg.set_pos = function(tgt, ...)
+    set_pos(tgt, ...)
+    local win = ui2.wins.msg
+    if (tgt == nil or tgt == 'msg') and win and vim.api.nvim_win_is_valid(win) then
+      pcall(vim.api.nvim_win_set_config, win, {
+        relative = 'editor',
+        anchor = 'NE',
+        row = vim.o.showtabline > 0 and 1 or 0, -- stay below the bufferline
+        col = vim.o.columns,
+      })
+    end
+  end
+end
+
 -- Editing
 o.mouse = 'a'
 o.breakindent = true
