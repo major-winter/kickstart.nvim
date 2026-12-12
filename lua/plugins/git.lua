@@ -3,6 +3,79 @@ local keys = require 'config.keys'
 
 vim.pack.add { gh 'lewis6991/gitsigns.nvim', gh 'tpope/vim-fugitive' }
 
+-- Label each diff window so it's obvious which side is which
+local function diff_label(bufnr)
+  local name = vim.api.nvim_buf_get_name(bufnr)
+  if not name:match '^diffview://' then return '%#DiffAdd# WORKING TREE %#Normal# your file on disk (editable)' end
+  local stage = name:match '/:(%d):/'
+  if stage == '0' then return '%#DiffChange# INDEX %#Normal# staged version (edit + :w stages)' end
+  if stage then return '%#DiffText# CONFLICT :' .. stage .. ': %#Normal# ' .. ({ ['1'] = 'common ancestor', ['2'] = 'ours', ['3'] = 'theirs' })[stage] end
+  local rev = name:match '^diffview://.-/%.git/([%x]+)/'
+  if rev then return '%#DiffDelete# COMMIT ' .. rev:sub(1, 7) .. ' %#Normal# read-only' end
+  return '%#DiffText# ' .. vim.fn.fnamemodify(name, ':t')
+end
+
+-- Windows of the current tabpage that are part of a Diffview diff
+local function diff_wins()
+  local wins = {}
+  for _, win in ipairs(vim.api.nvim_tabpage_list_wins(0)) do
+    if vim.wo[win].diff then table.insert(wins, win) end
+  end
+  return wins
+end
+
+local function label_windows()
+  for _, win in ipairs(diff_wins()) do
+    vim.wo[win].winbar = diff_label(vim.api.nvim_win_get_buf(win))
+  end
+end
+
+-- Stage / unstage the current line (or visual selection) from inside Diffview.
+-- Changes list (INDEX | WORKING TREE): `stage` copies lines into the index.
+-- Staged changes list (HEAD | INDEX): `unstage` restores the HEAD version of lines in the index.
+-- Either way the index buffer is written, which updates the git index.
+---@param action 'stage'|'unstage'
+local function change_lines(action)
+  local cur = vim.api.nvim_get_current_win()
+  local wins = diff_wins()
+  if #wins ~= 2 then return vim.notify('Open a file diff in Diffview first', vim.log.levels.WARN) end
+  local other = wins[1] == cur and wins[2] or wins[1]
+  local function name(win) return vim.api.nvim_buf_get_name(vim.api.nvim_win_get_buf(win)) end
+  local function is_index(win) return name(win):match '/:0:/' ~= nil end
+  local function is_worktree(win) return not name(win):match '^diffview://' end
+
+  local index_win = is_index(cur) and cur or is_index(other) and other or nil
+  if not index_win then return vim.notify('No index side here; pick a file from Changes or Staged changes', vim.log.levels.WARN) end
+  local worktree_win = (is_worktree(cur) and cur) or (is_worktree(other) and other) or nil
+  if action == 'stage' and not worktree_win then return vim.notify('Already staged. Use <leader>hu to unstage lines', vim.log.levels.INFO) end
+  if action == 'unstage' and worktree_win then return vim.notify('These changes are not staged. Open Staged changes to unstage lines', vim.log.levels.INFO) end
+
+  local first, last = vim.fn.line '.', vim.fn.line '.'
+  if vim.fn.mode():match '[vV\22]' then
+    first, last = math.min(vim.fn.line 'v', vim.fn.line '.'), math.max(vim.fn.line 'v', vim.fn.line '.')
+    vim.cmd 'normal! \27'
+  end
+  local range = first .. ',' .. last
+  local other_buf = vim.api.nvim_win_get_buf(other)
+  if cur == index_win then
+    vim.cmd(range .. 'diffget ' .. other_buf) -- pull from working tree (stage) or HEAD (unstage)
+  else
+    vim.cmd(range .. 'diffput ' .. other_buf) -- push working-tree lines into the index
+  end
+  vim.api.nvim_win_call(index_win, function() vim.cmd 'silent write' end)
+  vim.cmd 'diffupdate'
+  -- Diffview refreshes asynchronously after the write; put the cursor back afterwards
+  local keep = { cur, vim.api.nvim_win_get_cursor(cur) }
+  vim.defer_fn(function()
+    if vim.api.nvim_win_is_valid(keep[1]) then pcall(vim.api.nvim_win_set_cursor, keep[1], keep[2]) end
+  end, 400)
+end
+
+local function in_diffview()
+  local ok, lib = pcall(require, 'diffview.lib')
+  return ok and lib.get_current_view() ~= nil and vim.wo.diff
+end
+
 require('gitsigns').setup {
   signs = {
     add = { text = '+' },
@@ -34,9 +107,36 @@ require('gitsigns').setup {
     end, 'Previous git hunk')
 
     -- Hunk actions
-    kmap('hunk', 'n', 's', gs.stage_hunk, 'Stage hunk')
+    -- Inside a Diffview diff window these act on the index buffer instead (see change_lines)
+    kmap('hunk', 'n', 's', function()
+      if in_diffview() then
+        change_lines 'stage'
+      else
+        gs.stage_hunk()
+      end
+    end, 'Stage hunk')
+    kmap('hunk', 'n', 'u', function()
+      if in_diffview() then
+        change_lines 'unstage'
+      else
+        gs.stage_hunk()
+      end -- gitsigns toggles: staging a staged hunk unstages it
+    end, 'Unstage hunk')
     kmap('hunk', 'n', 'r', gs.reset_hunk, 'Reset hunk')
-    kmap('hunk', 'v', 's', function() gs.stage_hunk { vim.fn.line '.', vim.fn.line 'v' } end, 'Stage hunk')
+    kmap('hunk', 'v', 's', function()
+      if in_diffview() then
+        change_lines 'stage'
+      else
+        gs.stage_hunk { vim.fn.line '.', vim.fn.line 'v' }
+      end
+    end, 'Stage hunk')
+    kmap('hunk', 'v', 'u', function()
+      if in_diffview() then
+        change_lines 'unstage'
+      else
+        gs.stage_hunk { vim.fn.line '.', vim.fn.line 'v' }
+      end
+    end, 'Unstage hunk')
     kmap('hunk', 'v', 'r', function() gs.reset_hunk { vim.fn.line '.', vim.fn.line 'v' } end, 'Reset hunk')
     kmap('hunk', 'n', 'S', gs.stage_buffer, 'Stage buffer')
     kmap('hunk', 'n', 'R', gs.reset_buffer, 'Reset buffer')
@@ -96,23 +196,28 @@ keys.map('git', 'z', function() require('telescope.builtin').git_stash() end, 'S
 -- Diffview: review a branch, resolve conflicts, browse file history
 vim.pack.add { gh 'sindrets/diffview.nvim' }
 
--- Label each diff window so it's obvious which side is which
-local function diff_label(bufnr)
-  local name = vim.api.nvim_buf_get_name(bufnr)
-  if not name:match '^diffview://' then return '%#DiffAdd# WORKING TREE %#Normal# your file on disk (editable)' end
-  local stage = name:match '/:(%d):/'
-  if stage == '0' then return '%#DiffChange# INDEX %#Normal# staged version (edit + :w stages)' end
-  if stage then return '%#DiffText# CONFLICT :' .. stage .. ': %#Normal# ' .. ({ ['1'] = 'common ancestor', ['2'] = 'ours', ['3'] = 'theirs' })[stage] end
-  local rev = name:match '^diffview://.-/%.git/([%x]+)/'
-  if rev then return '%#DiffDelete# COMMIT ' .. rev:sub(1, 7) .. ' %#Normal# read-only' end
-  return '%#DiffText# ' .. vim.fn.fnamemodify(name, ':t')
-end
-
 require('diffview').setup {
   hooks = {
-    diff_buf_win_enter = function(bufnr, winid) vim.wo[winid].winbar = diff_label(bufnr) end,
+    diff_buf_win_enter = function(bufnr, winid)
+      vim.wo[winid].winbar = diff_label(bufnr)
+      vim.wo[winid].foldenable = false -- show the whole file; Diffview re-folds unchanged lines after every refresh (toggle with zi)
+      vim.schedule(label_windows) -- re-apply once the layout has settled
+      -- Virtual buffers (index / HEAD) have no gitsigns; real files get these keys from gitsigns' on_attach
+      if vim.api.nvim_buf_get_name(bufnr):match '^diffview://' then
+        local o = { mode = { 'n', 'x' }, buffer = bufnr }
+        keys.map('hunk', 's', function() change_lines 'stage' end, 'Stage lines (Diffview)', o)
+        keys.map('hunk', 'u', function() change_lines 'unstage' end, 'Unstage lines (Diffview)', o)
+      end
+    end,
   },
 }
+vim.api.nvim_create_autocmd({ 'WinEnter', 'BufWinEnter' }, {
+  group = vim.api.nvim_create_augroup('user-diffview-labels', { clear = true }),
+  desc = 'Label Diffview windows',
+  callback = function()
+    if require('diffview.lib').get_current_view() then label_windows() end
+  end,
+})
 keys.map('git', 'v', '<cmd>DiffviewOpen<CR>', 'Open Diffview')
 keys.map('git', 'q', '<cmd>DiffviewClose<CR>', 'Close Diffview')
 keys.map('git', 'f', '<cmd>DiffviewFileHistory %<CR>', 'File history')
