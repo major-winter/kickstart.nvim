@@ -111,16 +111,3 @@ keys.map('toggle', 'u', function()
   vim.cmd.packadd 'nvim.undotree'
   require('undotree').open { command = 'topleft 40vnew' }
 end, 'Undo tree')
-
--- Custom tabline: "1:file 2:file"
-function _G.MyTabLine()
-  local s = ''
-  for i = 1, vim.fn.tabpagenr '$' do
-    local buf = vim.fn.tabpagebuflist(i)[vim.fn.tabpagewinnr(i)]
-    local name = vim.fn.bufname(buf)
-    name = name ~= '' and vim.fn.fnamemodify(name, ':t') or '[No Name]'
-    s = s .. (i == vim.fn.tabpagenr() and '%#TabLineSel#' or '%#TabLine#') .. ' ' .. i .. ':' .. name .. ' '
-  end
-  return s .. '%#TabLineFill#'
-end
-vim.o.tabline = '%!v:lua.MyTabLine()'

@@ -86,10 +86,33 @@ keys.top('G', '<cmd>Git<CR>', 'Git status')
 keys.map('git', 's', '<cmd>Git<CR>', 'Status')
 keys.map('git', 'b', '<cmd>Git blame<CR>', 'Blame file')
 keys.map('git', 'l', '<cmd>Git log --oneline<CR>', 'Log')
+keys.map('git', 'm', '<cmd>Git commit<CR>', 'Commit changes')
+keys.map('git', 'a', '<cmd>Git commit --amend<CR>', 'Amend commit')
+keys.map('git', 'p', '<cmd>Git push<CR>', 'Push')
+keys.map('git', 'P', '<cmd>Git pull<CR>', 'Pull')
+keys.map('git', 'e', '<cmd>Git fetch --all --prune<CR>', 'Fetch')
+keys.map('git', 'z', function() require('telescope.builtin').git_stash() end, 'Stash')
 
 -- Diffview: review a branch, resolve conflicts, browse file history
 vim.pack.add { gh 'sindrets/diffview.nvim' }
-require('diffview').setup {}
+
+-- Label each diff window so it's obvious which side is which
+local function diff_label(bufnr)
+  local name = vim.api.nvim_buf_get_name(bufnr)
+  if not name:match '^diffview://' then return '%#DiffAdd# WORKING TREE %#Normal# your file on disk (editable)' end
+  local stage = name:match '/:(%d):/'
+  if stage == '0' then return '%#DiffChange# INDEX %#Normal# staged version (edit + :w stages)' end
+  if stage then return '%#DiffText# CONFLICT :' .. stage .. ': %#Normal# ' .. ({ ['1'] = 'common ancestor', ['2'] = 'ours', ['3'] = 'theirs' })[stage] end
+  local rev = name:match '^diffview://.-/%.git/([%x]+)/'
+  if rev then return '%#DiffDelete# COMMIT ' .. rev:sub(1, 7) .. ' %#Normal# read-only' end
+  return '%#DiffText# ' .. vim.fn.fnamemodify(name, ':t')
+end
+
+require('diffview').setup {
+  hooks = {
+    diff_buf_win_enter = function(bufnr, winid) vim.wo[winid].winbar = diff_label(bufnr) end,
+  },
+}
 keys.map('git', 'v', '<cmd>DiffviewOpen<CR>', 'Open Diffview')
 keys.map('git', 'q', '<cmd>DiffviewClose<CR>', 'Close Diffview')
 keys.map('git', 'f', '<cmd>DiffviewFileHistory %<CR>', 'File history')
