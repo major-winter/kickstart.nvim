@@ -24,7 +24,15 @@ require('neo-tree').setup {
   filesystem = {
     follow_current_file = { enabled = true },
     filtered_items = { hide_dotfiles = false },
-    window = { mappings = { ['\\'] = 'close_window' } },
+    commands = {
+      -- Move the cursor to the parent directory without collapsing it (unlike the built-in close_node)
+      focus_parent = function(state)
+        local current_node = state.tree:get_node()
+        local parent_id = current_node and current_node:get_parent_id()
+        if parent_id then require('neo-tree.ui.renderer').focus_node(state, parent_id) end
+      end,
+    },
+    window = { mappings = { ['\\'] = 'close_window', ['h'] = 'focus_parent' } },
   },
 }
 vim.keymap.set('n', '\\', '<cmd>Neotree toggle<CR>', { desc = 'Toggle file tree' })
