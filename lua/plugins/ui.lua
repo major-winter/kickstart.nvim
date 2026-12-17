@@ -119,12 +119,15 @@ if vim.g.have_nerd_font then
       end
     end
   end
+  -- Debounced: one redraw 30 ms after the cursor settles (and after ibl has redrawn), not one per cursor move
+  local caps_timer = assert(vim.uv.new_timer())
   vim.api.nvim_create_autocmd({ 'CursorMoved', 'CursorMovedI', 'BufEnter', 'TextChanged' }, {
     group = vim.api.nvim_create_augroup('user-scope-caps', { clear = true }),
     desc = 'Draw rounded caps on the scope-start marker',
     callback = function(ev)
-      vim.defer_fn(function() draw_caps(ev.buf) end, 30)
-    end, -- after ibl has redrawn
+      caps_timer:stop()
+      caps_timer:start(30, 0, vim.schedule_wrap(function() draw_caps(ev.buf) end))
+    end,
   })
 end
 require('todo-comments').setup { signs = false }

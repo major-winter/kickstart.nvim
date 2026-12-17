@@ -53,12 +53,17 @@ lint.linters_by_ft = {
   go = { 'golangcilint' },
 }
 
+-- golangci-lint checks the whole package: too slow to run on every BufEnter / InsertLeave
+local lint_on_save_only = { go = true }
+
 vim.api.nvim_create_autocmd({ 'BufEnter', 'BufWritePost', 'InsertLeave' }, {
   group = vim.api.nvim_create_augroup('user-lint', { clear = true }),
   desc = 'Lint the buffer',
-  callback = function()
+  callback = function(ev)
     -- Skip read-only buffers (e.g. LSP hover popups)
-    if vim.bo.modifiable then lint.try_lint() end
+    if not vim.bo.modifiable then return end
+    if ev.event ~= 'BufWritePost' and lint_on_save_only[vim.bo.filetype] then return end
+    lint.try_lint()
   end,
 })
 require('config.keys').map('code', 'l', function() lint.try_lint() end, 'Lint buffer')

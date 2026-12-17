@@ -43,9 +43,10 @@ o.breakindent = true
 o.expandtab = true
 o.shiftwidth = 4
 o.tabstop = 4
-o.smartindent = true
 o.virtualedit = 'block'
 o.confirm = true -- ask instead of failing on unsaved changes
+o.spelllang = 'en,de'
+o.jumpoptions = 'stack,view' -- <C-o>/<C-i> also restore the scroll position
 vim.schedule(function() o.clipboard = 'unnamedplus' end) -- scheduled: it slows startup
 
 -- Search

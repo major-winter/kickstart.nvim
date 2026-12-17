@@ -71,10 +71,23 @@ vim.api.nvim_create_autocmd('FileType', {
 })
 
 -- Textobjects: am/im function, ac/ic class (mini.ai keeps af/aa/ia/etc.)
-require('nvim-treesitter-textobjects').setup { select = { lookahead = true } }
+require('nvim-treesitter-textobjects').setup { select = { lookahead = true }, move = { set_jumps = true } }
 local select = require('nvim-treesitter-textobjects.select').select_textobject
 for lhs, query in pairs { am = '@function.outer', im = '@function.inner', ac = '@class.outer', ic = '@class.inner' } do
   vim.keymap.set({ 'x', 'o' }, lhs, function() select(query, 'textobjects') end, { desc = 'Textobject ' .. query })
+end
+
+-- Motions: ]m/[m next/previous function start, ]M/[M function end, ]]/[[ class start (markdown keeps its own ]]/[[ for headings)
+local move = require 'nvim-treesitter-textobjects.move'
+for lhs, spec in pairs {
+  [']m'] = { 'goto_next_start', '@function.outer', 'Next function start' },
+  ['[m'] = { 'goto_previous_start', '@function.outer', 'Previous function start' },
+  [']M'] = { 'goto_next_end', '@function.outer', 'Next function end' },
+  ['[M'] = { 'goto_previous_end', '@function.outer', 'Previous function end' },
+  [']]'] = { 'goto_next_start', '@class.outer', 'Next class start' },
+  ['[['] = { 'goto_previous_start', '@class.outer', 'Previous class start' },
+} do
+  vim.keymap.set({ 'n', 'x', 'o' }, lhs, function() move[spec[1]](spec[2], 'textobjects') end, { desc = spec[3] })
 end
 
 require('nvim-ts-autotag').setup {}
