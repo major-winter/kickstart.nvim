@@ -47,6 +47,7 @@ for _, lhs in ipairs {
   '<leader>e',
   '<leader>sf',
   '<leader>sd',
+  '<leader>sD',
 } do
   check(has(lhs), 'missing ' .. lhs)
 end

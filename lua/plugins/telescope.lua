@@ -37,6 +37,7 @@ local function search(key, rhs, desc, opts) keys.map('search', key, rhs, desc, o
 
 -- Find files inside one directory (starts at the current file's directory).
 -- In the picker: <C-b> moves to the parent directory, <C-f> goes forward again (undoes <C-b>), <C-g> picks a subdirectory to move into.
+-- <leader>sD starts at the directory step: search directories under cwd, <CR> finds files in one, <C-e> opens it in neo-tree.
 local find_in_dir
 local forward_dirs = {} -- directories left via <C-b>, most recent last
 local function pick_subdir(dir)
@@ -44,10 +45,10 @@ local function pick_subdir(dir)
   local conf = require('telescope.config').values
   require('telescope.pickers')
     .new({}, {
-      prompt_title = 'Go to directory in ' .. vim.fn.fnamemodify(dir, ':~'),
+      prompt_title = 'Directories in ' .. vim.fn.fnamemodify(dir, ':~') .. '  (<CR> files in it, <C-e> open in tree)',
       finder = require('telescope.finders').new_oneshot_job({ 'fd', '--type', 'd', '--hidden', '--exclude', '.git' }, { cwd = dir }),
       sorter = conf.generic_sorter {},
-      attach_mappings = function(prompt_bufnr)
+      attach_mappings = function(prompt_bufnr, map)
         actions.select_default:replace(function()
           local selection = action_state.get_selected_entry()
           actions.close(prompt_bufnr)
@@ -55,6 +56,11 @@ local function pick_subdir(dir)
             forward_dirs = {}
             find_in_dir(vim.fs.joinpath(dir, selection[1]))
           end
+        end)
+        map({ 'i', 'n' }, '<C-e>', function()
+          local selection = action_state.get_selected_entry()
+          actions.close(prompt_bufnr)
+          if selection then require('neo-tree.command').execute { action = 'focus', dir = vim.fs.joinpath(dir, selection[1]) } end
         end)
         return true
       end,
@@ -105,6 +111,7 @@ keys.top(
 
 search('f', builtin.find_files, 'Find files', { shortcut = 'f' })
 search('d', find_in_current_dir, 'Files in directory')
+search('D', function() pick_subdir(vim.uv.cwd()) end, 'Directories')
 search('g', builtin.live_grep, 'Grep', { shortcut = 'F' })
 search('w', builtin.grep_string, 'Current word', { mode = { 'n', 'v' } })
 search('.', builtin.oldfiles, 'Recent files', { shortcut = '.' })
