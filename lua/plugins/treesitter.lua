@@ -41,6 +41,13 @@ ts.install {
 local function attach(buf, language)
   if not vim.treesitter.language.add(language) then return end
   vim.treesitter.start(buf, language)
+  -- Folds from the parser; diff windows keep foldmethod=diff
+  for _, win in ipairs(vim.fn.win_findbuf(buf)) do
+    if not vim.wo[win].diff then
+      vim.wo[win][0].foldmethod = 'expr'
+      vim.wo[win][0].foldexpr = 'v:lua.vim.treesitter.foldexpr()'
+    end
+  end
   -- Treesitter indent only where the parser ships an indents query
   if vim.treesitter.query.get(language, 'indents') ~= nil then vim.bo[buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()" end
 end
@@ -63,7 +70,7 @@ vim.api.nvim_create_autocmd('FileType', {
   end,
 })
 
--- Textobjects: am/im function, ac/ic class (mini.ai keeps af/aa/etc.)
+-- Textobjects: am/im function, ac/ic class (mini.ai keeps af/aa/ia/etc.)
 require('nvim-treesitter-textobjects').setup { select = { lookahead = true } }
 local select = require('nvim-treesitter-textobjects.select').select_textobject
 for lhs, query in pairs { am = '@function.outer', im = '@function.inner', ac = '@class.outer', ic = '@class.inner' } do

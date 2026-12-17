@@ -75,7 +75,6 @@ require('which-key').setup {
   icons = { mappings = true, rules = false }, -- mappings: only the colored group bullets from keys.lua (rules = false: no nerd-font glyphs)
   spec = vim.list_extend(require('config.keys').which_key_spec(), {
     { 'gr', group = 'LSP actions' },
-    { 'gt', group = 'Go to' },
     -- Rarely used: still mapped (navigation.lua), just not listed in the popup
     { '<leader>1', hidden = true },
     { '<leader>2', hidden = true },
@@ -138,8 +137,9 @@ if vim.g.have_nerd_font then
   MiniIcons.mock_nvim_web_devicons() -- for plugins that expect nvim-web-devicons
 end
 
--- Around/inside textobjects. `aa`/`ii` avoid clashing with built-in incremental selection
-require('mini.ai').setup { n_lines = 500, mappings = { around_next = 'aa', inside_next = 'ii' } }
+-- Around/inside textobjects. "Next" variants are off: `an`/`in` are Neovim's incremental selection, and any `a?`/`i?`
+-- key would shadow a textobject (`aa` = argument). Use a count instead: `c2ia` changes the second argument ahead.
+require('mini.ai').setup { n_lines = 500, mappings = { around_next = '', inside_next = '' } }
 -- sa{motion}{char}, sd{char}, sr{old}{new}
 require('mini.surround').setup()
 require('mini.bufremove').setup()

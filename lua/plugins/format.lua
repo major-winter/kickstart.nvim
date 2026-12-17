@@ -39,8 +39,7 @@ require('conform').setup {
     markdownlint = { prepend_args = { '--config', markdownlint_config } },
   },
 }
-require('config.keys').top('=', function() require('conform').format { async = true } end, 'Format buffer', { mode = { 'n', 'v' } })
-require('config.keys').map('code', 'f', function() require('conform').format { async = true } end, 'Format buffer', { mode = { 'n', 'v' } })
+require('config.keys').map('code', 'f', function() require('conform').format { async = true } end, 'Format buffer', { mode = { 'n', 'v' }, shortcut = '=' })
 
 -- Linting
 local lint = require 'lint'
@@ -56,6 +55,7 @@ lint.linters_by_ft = {
 
 vim.api.nvim_create_autocmd({ 'BufEnter', 'BufWritePost', 'InsertLeave' }, {
   group = vim.api.nvim_create_augroup('user-lint', { clear = true }),
+  desc = 'Lint the buffer',
   callback = function()
     -- Skip read-only buffers (e.g. LSP hover popups)
     if vim.bo.modifiable then lint.try_lint() end

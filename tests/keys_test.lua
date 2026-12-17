@@ -23,6 +23,7 @@ end
 -- Helper contract
 check(not pcall(keys.map, 'nope', 'x', '', 'x'), 'keys.map accepts an undeclared group')
 check(not pcall(keys.top, 'z', '', 'x'), 'keys.top accepts a non-whitelisted key')
+check(not pcall(keys.map, 'search', 'Z', '', 'x', { shortcut = 'z' }), 'keys.map accepts a non-whitelisted shortcut')
 for _, spec in ipairs(keys.which_key_spec()) do
   check(type(spec.group) == 'string', 'which_key_spec entry without group: ' .. vim.inspect(spec))
 end
@@ -49,8 +50,17 @@ for _, lhs in ipairs {
 } do
   check(has(lhs), 'missing ' .. lhs)
 end
-for _, lhs in ipairs { '<leader>q', '<leader>cd', '<C-e>', '<leader>ca', '<leader>cr' } do
+for _, lhs in ipairs { '<leader>q', '<leader>cd', '<C-e>', '<leader>ca', '<leader>cr', '<leader>sa', '<leader>se', '<leader>sx' } do
   check(not has(lhs), 'should be removed: ' .. lhs)
+end
+
+check(not has('aa', 'o'), 'aa must stay free for the mini.ai argument textobject')
+
+-- Shortcut pairs: the group key and its <leader> shortcut run the same action
+for _, pair in ipairs { { 'sf', 'f' }, { 'sg', 'F' }, { 's.', '.' }, { 'cf', '=' }, { 'gs', 'G' }, { 'xd', 'D' } } do
+  local group_map = vim.fn.maparg('<leader>' .. pair[1], 'n', false, true)
+  local shortcut_map = vim.fn.maparg('<leader>' .. pair[2], 'n', false, true)
+  check(group_map.desc ~= nil and group_map.desc == shortcut_map.desc, 'shortcut pair differs: <leader>' .. pair[1] .. ' / <leader>' .. pair[2])
 end
 
 -- Every global leader map is in a declared group or the top-level whitelist, with a bracket-free desc

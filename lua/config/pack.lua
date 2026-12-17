@@ -9,6 +9,8 @@ local function run_build(name, cmd, cwd)
 end
 
 vim.api.nvim_create_autocmd('PackChanged', {
+  group = vim.api.nvim_create_augroup('user-pack-build', { clear = true }),
+  desc = 'Run build steps after a plugin is installed or updated',
   callback = function(ev)
     local name, kind = ev.data.spec.name, ev.data.kind
     if kind ~= 'install' and kind ~= 'update' then return end

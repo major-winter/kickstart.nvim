@@ -103,15 +103,11 @@ keys.top(
   'Fuzzy search in buffer'
 )
 
-keys.top('f', builtin.find_files, 'Find files')
-keys.top('F', builtin.live_grep, 'Grep')
-keys.top('.', builtin.oldfiles, 'Recent files')
-
-search('f', builtin.find_files, 'Files')
+search('f', builtin.find_files, 'Find files', { shortcut = 'f' })
 search('d', find_in_current_dir, 'Files in directory')
-search('g', builtin.live_grep, 'Grep')
+search('g', builtin.live_grep, 'Grep', { shortcut = 'F' })
 search('w', builtin.grep_string, 'Current word', { mode = { 'n', 'v' } })
-search('.', builtin.oldfiles, 'Recent files')
+search('.', builtin.oldfiles, 'Recent files', { shortcut = '.' })
 search('r', builtin.resume, 'Resume last search')
 search('h', builtin.help_tags, 'Help')
 search('k', builtin.keymaps, 'Keymaps')

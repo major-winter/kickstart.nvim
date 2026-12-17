@@ -1,5 +1,5 @@
 -- The keymap scheme. Every <leader> map goes through here so the layout stays predictable:
---   keys.map(group, key, rhs, desc, opts)  -> <leader><group key><key>
+--   keys.map(group, key, rhs, desc, opts)  -> <leader><group key><key>; opts.shortcut = 'x' also maps <leader>x
 --   keys.top(key, rhs, desc, opts)         -> <leader><key>, only for keys in M.top_keys
 -- Add a group by adding one entry to M.groups; which-key picks it up automatically.
 local M = {}
@@ -30,6 +30,7 @@ local seen = {}
 ---@field buffer? integer
 ---@field expr? boolean
 ---@field silent? boolean
+---@field shortcut? string keys.map only: also map <leader><shortcut> (must be in M.top_keys)
 
 ---@param lhs string
 ---@param rhs string|function
@@ -55,7 +56,11 @@ end
 function M.map(group, key, rhs, desc, opts)
   local g = M.groups[group]
   if not g then error('keys: unknown group ' .. tostring(group), 2) end
+  if opts and opts.shortcut and not vim.tbl_contains(M.top_keys, opts.shortcut) then
+    error('keys: shortcut <leader>' .. opts.shortcut .. ' is not a top-level key', 2)
+  end
   set('<leader>' .. g.key .. key, rhs, desc, opts)
+  if opts and opts.shortcut then set('<leader>' .. opts.shortcut, rhs, desc, opts) end
 end
 
 ---@param key string one of M.top_keys

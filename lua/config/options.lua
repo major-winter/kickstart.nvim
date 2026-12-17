@@ -69,3 +69,4 @@ o.timeoutlen = 300
 
 -- Folds: open by default, driven by treesitter once a parser attaches
 o.foldlevelstart = 99
+o.foldtext = '' -- show the folded line with its syntax colours
