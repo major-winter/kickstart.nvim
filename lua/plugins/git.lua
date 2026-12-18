@@ -106,6 +106,23 @@ require('gitsigns').setup {
       end
     end, 'Previous git hunk')
 
+    -- gitsigns does nothing (silently) when the cursor is not on a changed line: say so instead
+    local function cursor_on_hunk()
+      local line = vim.fn.line '.'
+      for _, hunk in ipairs(gs.get_hunks(bufnr) or {}) do
+        local first = math.max(hunk.added.start, 1)
+        local last = first + math.max(hunk.added.count, 1) - 1 -- a pure deletion is marked on one line
+        if line >= first and line <= last then return true end
+      end
+      return false
+    end
+    local function on_hunk(action)
+      return function()
+        if cursor_on_hunk() then return action() end
+        vim.notify('No change on this line. ]c / [c jump to the next / previous change', vim.log.levels.INFO)
+      end
+    end
+
     -- Hunk actions
     -- Inside a Diffview diff window these act on the index buffer instead (see change_lines)
     kmap('hunk', 'n', 's', function()
@@ -122,7 +139,7 @@ require('gitsigns').setup {
         gs.stage_hunk()
       end -- gitsigns toggles: staging a staged hunk unstages it
     end, 'Unstage hunk')
-    kmap('hunk', 'n', 'r', gs.reset_hunk, 'Reset hunk')
+    kmap('hunk', 'n', 'r', on_hunk(gs.reset_hunk), 'Reset hunk')
     kmap('hunk', 'v', 's', function()
       if in_diffview() then
         change_lines 'stage'
@@ -140,8 +157,8 @@ require('gitsigns').setup {
     kmap('hunk', 'v', 'r', function() gs.reset_hunk { vim.fn.line '.', vim.fn.line 'v' } end, 'Reset hunk')
     kmap('hunk', 'n', 'S', gs.stage_buffer, 'Stage buffer')
     kmap('hunk', 'n', 'R', gs.reset_buffer, 'Reset buffer')
-    kmap('hunk', 'n', 'p', gs.preview_hunk, 'Preview hunk')
-    kmap('hunk', 'n', 'i', gs.preview_hunk_inline, 'Preview hunk inline')
+    kmap('hunk', 'n', 'p', on_hunk(gs.preview_hunk), 'Preview hunk')
+    kmap('hunk', 'n', 'i', on_hunk(gs.preview_hunk_inline), 'Preview hunk inline')
     kmap('hunk', 'n', 'b', function() gs.blame_line { full = true } end, 'Blame line')
     kmap('git', 'n', 'd', gs.diffthis, 'Diff file against index')
     kmap('git', 'n', 'D', function() gs.diffthis '@' end, 'Diff file against last commit')
@@ -180,6 +197,18 @@ require('gitsigns').setup {
     map({ 'o', 'x' }, 'ih', gs.select_hunk, 'Select hunk')
   end,
 }
+
+-- Buffers gitsigns does not attach to (untracked files, files outside a repo, special buffers) would otherwise do
+-- nothing on <leader>h*; gitsigns' buffer-local maps override these wherever it attaches.
+local function hunks_unavailable()
+  vim.notify('No git hunks in this buffer: the file is not tracked by git (git add it first) or not in a repo', vim.log.levels.INFO)
+end
+for _, key in ipairs { 's', 'u', 'r' } do
+  keys.map('hunk', key, hunks_unavailable, 'Unavailable: not tracked by git', { mode = { 'n', 'x' } })
+end
+for _, key in ipairs { 'S', 'R', 'p', 'i', 'b', 'q', 'Q' } do
+  keys.map('hunk', key, hunks_unavailable, 'Unavailable: not tracked by git')
+end
 
 -- Fugitive
 keys.map('git', 's', '<cmd>Git<CR>', 'Git status', { shortcut = 'G' })

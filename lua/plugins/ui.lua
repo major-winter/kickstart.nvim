@@ -32,6 +32,10 @@ require('gruvbox').setup {
     FidgetBorder = { fg = '#fabd2f', bg = '#076678' },
     FidgetTitle = { fg = '#fabd2f', bg = '#076678', bold = true },
     FidgetTask = { fg = '#ebdbb2', bg = '#076678' },
+    -- gitsigns word diff (hunk preview popup, <leader>tw): removed text red, added/changed text green. Dark fg keeps it readable.
+    GitSignsDeleteInline = { fg = '#1d2021', bg = '#fb4934' },
+    GitSignsAddInline = { fg = '#1d2021', bg = '#b8bb26' },
+    GitSignsChangeInline = { fg = '#1d2021', bg = '#b8bb26' },
     -- bold text; explicit fg (same colors the gruvbox links resolve to) so bold doesn't drop them
     WhichKey = { fg = '#b8bb26', bg = '#665c54', bold = true },
     WhichKeyGroup = { fg = '#fb4934', bg = '#665c54', bold = true },
