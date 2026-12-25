@@ -26,15 +26,33 @@ fidget_model.tick = function(now, state)
   return fidget_tick(now, state)
 end
 
+-- Level line of a notification: same icons and colours as the statusline diagnostics
+local level_icons = require('config.util').diagnostic_icons()
+local function level_label(index, name) return (vim.g.have_nerd_font and level_icons[index] or '') .. name end
+
 -- LSP progress + vim.notify popups, shown as a bordered dialog in the upper-right corner
 require('fidget').setup {
   progress = { display = { render_limit = 5 } },
   notification = {
     override_vim_notify = true,
+    configs = {
+      default = vim.tbl_extend('force', require('fidget.notification').default_config, {
+        name = false, -- no "Notifications ❰❰" line at the bottom
+        icon = false,
+        error_annote = level_label(1, 'ERROR'),
+        warn_annote = level_label(2, 'WARN'),
+        info_annote = level_label(3, 'INFO'),
+        error_style = 'FidgetError',
+        warn_style = 'FidgetWarn',
+        info_style = 'FidgetInfo',
+      }),
+    },
     -- Wrap messages wider than the window instead of cutting them off (fidget's default is to truncate)
-    view = { reflow = 'hard' },
+    -- align = 'annote': message lines start at the left edge, below the level ("WARN"), not indented by its width
+    view = { reflow = 'hard', align = 'annote' },
     window = {
       align = 'top',
+      h_align = 'left', -- text only; the window itself is put on the right below
       border = 'rounded',
       winblend = 0,
       normal_hl = 'FidgetNormal',
@@ -46,10 +64,21 @@ require('fidget').setup {
   },
 }
 
+-- fidget's h_align moves the text and the window together. Keep the text left-aligned, but place the window on the right.
+local fidget_window = require 'fidget.notification.window'
+local window_position = fidget_window.get_window_position
+fidget_window.get_window_position = function()
+  local options = fidget_window.options
+  local h_align = options.h_align
+  options.h_align = 'right'
+  local row, col, anchor, relative = window_position()
+  options.h_align = h_align
+  return row, col, anchor, relative
+end
+
 -- fidget's own reflow ('hard') splits by character count, so it breaks words mid-word and lets double-width characters (CJK, emoji)
 -- overflow the window, where they get cut off. Pre-wrap messages at word boundaries by display width before handing them to fidget.
--- Words wider than a line (long paths, CJK text without spaces) are split per character. The width leaves room for fidget's margin
--- and the level annote ("WARN") that is printed on the first line.
+-- Words wider than a line (long paths, CJK text without spaces) are split per character. The width leaves room for fidget's margin.
 local notify = vim.notify
 local function wrap(line, width)
   local out, cur, cur_w, last_space = {}, '', 0, nil
@@ -79,10 +108,15 @@ local function wrap(line, width)
   return table.concat(out, '\n')
 end
 
+-- fidget prints the level ("WARN") in front of the first line. Start with a blank line, so the level gets a line of its own.
+local levels = vim.log.levels
+local labelled = { [levels.DEBUG] = true, [levels.INFO] = true, [levels.WARN] = true, [levels.ERROR] = true }
+
 vim.notify = function(msg, level, opts)
   if type(msg) == 'string' then
-    local width = require('fidget.notification.window').max_width() - 10
+    local width = fidget_window.max_width() - 4
     local lines = vim.tbl_map(function(l) return wrap(l, width) end, vim.split(msg, '\n', { plain = true }))
+    if labelled[level] or (opts and opts.annote) then table.insert(lines, 1, ' ') end -- a space: fidget drops empty lines
     msg = table.concat(lines, '\n')
   end
   return notify(msg, level, opts)

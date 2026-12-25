@@ -65,6 +65,9 @@ require('gruvbox').setup {
     FidgetNormal = { fg = palette.text, bg = palette.panel },
     FidgetBorder = { fg = palette.frame, bg = palette.panel },
     FidgetTitle = { fg = palette.frame, bg = palette.panel, bold = true },
+    FidgetError = { fg = palette.red, bold = true },
+    FidgetWarn = { fg = palette.yellow, bold = true },
+    FidgetInfo = { fg = palette.blue, bold = true },
     FidgetTask = { fg = palette.text, bg = palette.panel },
     -- gitsigns word diff (hunk preview popup, <leader>tw): removed text red, added/changed text green. Dark fg keeps it readable.
     GitSignsDeleteInline = { fg = '#1d2021', bg = '#fb4934' },
