@@ -13,6 +13,7 @@ o.scrolloff = 10
 o.pumheight = 12
 o.winborder = 'rounded'
 o.list = true
+vim.opt.fillchars = { eob = ' ' } -- no ~ after the last line
 vim.opt.listchars = { tab = '» ', trail = '·', nbsp = '␣' }
 vim.opt.shortmess:append 'cI' -- no intro screen, no completion messages
 

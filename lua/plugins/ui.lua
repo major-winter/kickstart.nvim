@@ -1,4 +1,5 @@
 local gh = require('config.util').gh
+local palette = require 'config.palette'
 
 vim.pack.add {
   gh 'ellisonleao/gruvbox.nvim',
@@ -12,6 +13,7 @@ vim.pack.add {
 -- Colorscheme
 require('gruvbox').setup {
   contrast = 'hard',
+  transparent_mode = true, -- let the terminal background show through
   italic = { comments = true },
   overrides = {
     CursorLine = { bg = '#665c54' }, -- bg2: easier to see than the default bg1
@@ -24,35 +26,54 @@ require('gruvbox').setup {
     Cursor = { fg = '#1d2021', bg = '#fabd2f', reverse = false },
     lCursor = { fg = '#1d2021', bg = '#fabd2f', reverse = false },
     TermCursor = { fg = '#1d2021', bg = '#fabd2f', reverse = false },
-    -- which-key popup: lighter solid panel so it stands out from the buffer
-    WhichKeyNormal = { bg = '#665c54' },
-    WhichKeyBorder = { fg = '#fabd2f', bg = '#665c54' },
-    -- fidget notification dialog: vivid blue background with a yellow frame
-    FidgetNormal = { fg = '#ebdbb2', bg = '#076678' },
-    FidgetBorder = { fg = '#fabd2f', bg = '#076678' },
-    FidgetTitle = { fg = '#fabd2f', bg = '#076678', bold = true },
-    FidgetTask = { fg = '#ebdbb2', bg = '#076678' },
+    -- Popups all share one look: solid panel, yellow frame, same selection colour (see config/palette.lua)
+    NormalFloat = { fg = palette.text, bg = palette.panel },
+    FloatBorder = { fg = palette.frame, bg = palette.panel },
+    FloatTitle = { fg = palette.frame, bg = palette.panel, bold = true },
+    FloatFooter = { fg = palette.dim, bg = palette.panel },
+    Pmenu = { fg = palette.text, bg = palette.panel },
+    PmenuSel = { fg = palette.text, bg = palette.selection, bold = true },
+    PmenuSbar = { bg = palette.panel },
+    PmenuThumb = { bg = palette.dim },
+    BlinkCmpMenuBorder = { fg = palette.frame, bg = palette.panel },
+    BlinkCmpDocBorder = { fg = palette.frame, bg = palette.panel },
+    BlinkCmpSignatureHelpBorder = { fg = palette.frame, bg = palette.panel },
+    TelescopeNormal = { fg = palette.text, bg = palette.panel },
+    TelescopeBorder = { fg = palette.frame, bg = palette.panel },
+    TelescopePromptBorder = { fg = palette.frame, bg = palette.panel },
+    TelescopeResultsBorder = { fg = palette.frame, bg = palette.panel },
+    TelescopePreviewBorder = { fg = palette.frame, bg = palette.panel },
+    TelescopeTitle = { fg = palette.frame, bg = palette.panel, bold = true },
+    TelescopeSelection = { bg = palette.selection, bold = true },
+    TelescopeSelectionCaret = { fg = palette.frame, bg = palette.selection, bold = true },
+    TelescopePromptPrefix = { fg = palette.frame, bg = palette.panel, bold = true },
+    WhichKeyNormal = { bg = palette.panel },
+    WhichKeyBorder = { fg = palette.frame, bg = palette.panel },
+    FidgetNormal = { fg = palette.text, bg = palette.panel },
+    FidgetBorder = { fg = palette.frame, bg = palette.panel },
+    FidgetTitle = { fg = palette.frame, bg = palette.panel, bold = true },
+    FidgetTask = { fg = palette.text, bg = palette.panel },
     -- gitsigns word diff (hunk preview popup, <leader>tw): removed text red, added/changed text green. Dark fg keeps it readable.
     GitSignsDeleteInline = { fg = '#1d2021', bg = '#fb4934' },
     GitSignsAddInline = { fg = '#1d2021', bg = '#b8bb26' },
     GitSignsChangeInline = { fg = '#1d2021', bg = '#b8bb26' },
     -- bold text; explicit fg (same colors the gruvbox links resolve to) so bold doesn't drop them
-    WhichKey = { fg = '#b8bb26', bg = '#665c54', bold = true },
-    WhichKeyGroup = { fg = '#fb4934', bg = '#665c54', bold = true },
-    WhichKeyDesc = { fg = '#ebdbb2', bg = '#665c54', bold = true },
-    WhichKeySeparator = { fg = '#bdae93', bg = '#665c54', bold = true },
-    WhichKeyValue = { fg = '#bdae93', bg = '#665c54', bold = true },
+    WhichKey = { fg = '#b8bb26', bg = palette.panel, bold = true },
+    WhichKeyGroup = { fg = '#fb4934', bg = palette.panel, bold = true },
+    WhichKeyDesc = { fg = '#ebdbb2', bg = palette.panel, bold = true },
+    WhichKeySeparator = { fg = '#bdae93', bg = palette.panel, bold = true },
+    WhichKeyValue = { fg = '#bdae93', bg = palette.panel, bold = true },
     -- group bullets: one color per group (see keys.lua)
-    WhichKeyIconAzure = { fg = '#83a598', bg = '#665c54' },
-    WhichKeyIconOrange = { fg = '#fe8019', bg = '#665c54' },
-    WhichKeyIconYellow = { fg = '#fabd2f', bg = '#665c54' },
-    WhichKeyIconGreen = { fg = '#b8bb26', bg = '#665c54' },
-    WhichKeyIconRed = { fg = '#fb4934', bg = '#665c54' },
-    WhichKeyIconPurple = { fg = '#d3869b', bg = '#665c54' },
-    WhichKeyIconCyan = { fg = '#8ec07c', bg = '#665c54' },
-    WhichKeyIconGrey = { fg = '#bdae93', bg = '#665c54' },
-    WhichKeyIcon = { fg = '#bdae93', bg = '#665c54' },
-    WhichKeyTitle = { fg = '#fabd2f', bg = '#665c54', bold = true },
+    WhichKeyIconAzure = { fg = '#83a598', bg = palette.panel },
+    WhichKeyIconOrange = { fg = '#fe8019', bg = palette.panel },
+    WhichKeyIconYellow = { fg = '#fabd2f', bg = palette.panel },
+    WhichKeyIconGreen = { fg = '#b8bb26', bg = palette.panel },
+    WhichKeyIconRed = { fg = '#fb4934', bg = palette.panel },
+    WhichKeyIconPurple = { fg = '#d3869b', bg = palette.panel },
+    WhichKeyIconCyan = { fg = '#8ec07c', bg = palette.panel },
+    WhichKeyIconGrey = { fg = '#bdae93', bg = palette.panel },
+    WhichKeyIcon = { fg = '#bdae93', bg = palette.panel },
+    WhichKeyTitle = { fg = '#fabd2f', bg = palette.panel, bold = true },
   },
 }
 vim.o.background = 'dark'
@@ -161,27 +182,23 @@ require('mini.bufremove').setup()
 --   visual selection size, diagnostics, git changes.
 -- * Right edge: line:col/total and a one-character scrollbar.
 local nerd = vim.g.have_nerd_font
-local palette = {
-  bar = '#32302f',
-  text = '#ebdbb2',
-  dim = '#928374',
-  faint = '#665c54',
-  normal = '#83a598',
-  insert = '#b8bb26',
-  visual = '#d3869b',
-  replace = '#fb4934',
-  command = '#fabd2f',
-  terminal = '#8ec07c',
-  added = '#b8bb26',
-  changed = '#fe8019',
-  removed = '#fb4934',
-  error = '#fb4934',
-  warn = '#fabd2f',
-  info = '#83a598',
-  hint = '#8ec07c',
-  modified = '#fe8019',
-  recording = '#fb4934',
-  search = '#fabd2f',
+local colors = {
+  normal = palette.blue,
+  insert = palette.green,
+  visual = palette.purple,
+  replace = palette.red,
+  command = palette.yellow,
+  terminal = palette.aqua,
+  added = palette.green,
+  changed = palette.orange,
+  removed = palette.red,
+  error = palette.red,
+  warn = palette.yellow,
+  info = palette.blue,
+  hint = palette.aqua,
+  modified = palette.orange,
+  recording = palette.red,
+  search = palette.yellow,
 }
 local glyph = {
   edge = '▌',
@@ -215,12 +232,12 @@ local function set_statusline_highlights()
   hl('StlDim', palette.dim)
   hl('StlFaint', palette.faint)
   for _, kind in ipairs { 'normal', 'insert', 'visual', 'replace', 'command', 'terminal' } do
-    hl('StlMode_' .. kind, palette[kind], { bold = true })
+    hl('StlMode_' .. kind, colors[kind], { bold = true })
   end
   for _, kind in ipairs { 'added', 'changed', 'removed', 'error', 'warn', 'info', 'hint', 'modified', 'search' } do
-    hl('Stl_' .. kind, palette[kind])
+    hl('Stl_' .. kind, colors[kind])
   end
-  hl('Stl_recording', palette.recording, { bold = true })
+  hl('Stl_recording', colors.recording, { bold = true })
 end
 set_statusline_highlights()
 

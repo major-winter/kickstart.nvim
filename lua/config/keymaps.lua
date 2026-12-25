@@ -35,10 +35,24 @@ for _, k in ipairs { 'Up', 'Down', 'Left', 'Right' } do
 end
 
 -- Keep the cursor centered while scrolling/searching
-map('n', '<C-d>', '<C-d>zz')
-map('n', '<C-u>', '<C-u>zz')
-map('n', 'n', 'nzzzv')
-map('n', 'N', 'Nzzzv')
+-- Each map runs as one command, so the scroll animation (plugins/animate.lua) sees a single jump. When a key is pressed again
+-- mid-animation, continue from where the running one would have ended: otherwise holding <C-d> loses distance.
+local heading -- { win, buf, view } of the last jump
+local function centered(motion)
+  return function()
+    local win, buf = vim.api.nvim_get_current_win(), vim.api.nvim_get_current_buf()
+    local animating = _G.MiniAnimate and MiniAnimate.is_active 'scroll'
+    if animating and heading and heading.win == win and heading.buf == buf then vim.fn.winrestview(heading.view) end
+    local count = vim.v.count > 0 and vim.v.count or ''
+    local ok, err = pcall(vim.cmd, 'normal! ' .. count .. vim.keycode(motion))
+    if not ok then vim.api.nvim_echo({ { (tostring(err):gsub('^.-(E%d+:)', '%1')), 'ErrorMsg' } }, true, {}) end
+    heading = { win = win, buf = buf, view = vim.fn.winsaveview() }
+  end
+end
+map('n', '<C-d>', centered '<C-d>zz', { desc = 'Half page down' })
+map('n', '<C-u>', centered '<C-u>zz', { desc = 'Half page up' })
+map('n', 'n', centered 'nzzzv', { desc = 'Next match' })
+map('n', 'N', centered 'Nzzzv', { desc = 'Previous match' })
 map('n', 'J', 'mzJ`z', { desc = 'Join lines, keep cursor' })
 
 -- Visual mode: keep the selection when indenting, move lines with J/K

@@ -12,6 +12,10 @@ local actions = require 'telescope.actions'
 require('telescope').setup {
   defaults = {
     path_display = { 'truncate' },
+    prompt_prefix = '❯ ',
+    selection_caret = '▌ ',
+    sorting_strategy = 'ascending', -- best match on top, right below the prompt
+    layout_config = { prompt_position = 'top' },
     borderchars = { '─', '│', '─', '│', '╭', '╮', '╯', '╰' }, -- rounded corners
     mappings = {
       i = {

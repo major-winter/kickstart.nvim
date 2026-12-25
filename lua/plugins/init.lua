@@ -1,5 +1,6 @@
 -- Plugins are grouped by purpose. Order matters: ui first (colorscheme), then the rest.
 require 'plugins.ui'
+require 'plugins.dashboard' -- before navigation: handles `nvim <dir>` ahead of neo-tree
 require 'plugins.git'
 require 'plugins.telescope'
 require 'plugins.navigation'
@@ -10,4 +11,5 @@ require 'plugins.format'
 require 'plugins.debug'
 require 'plugins.markdown'
 require 'plugins.session'
+require 'plugins.animate'
 require 'plugins.bufferline'
