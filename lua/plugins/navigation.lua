@@ -21,7 +21,33 @@ vim.keymap.set('n', '<C-l>', '<cmd>TmuxNavigateRight<CR>', { desc = 'Focus right
 
 -- File tree
 require('neo-tree').setup {
+  popup_border_style = 'rounded',
+  window = { width = 34 },
+  default_component_configs = {
+    git_status = {
+      -- One mark per file; the colour tells the kind of change
+      symbols = {
+        added = '',
+        modified = '',
+        deleted = '✖',
+        renamed = '→',
+        untracked = '?',
+        ignored = '',
+        unstaged = '●',
+        staged = '✓',
+        conflict = '!',
+      },
+    },
+  },
   filesystem = {
+    components = {
+      -- Root: just the folder name, the full path doesn't fit
+      name = function(config, node, state)
+        local result = require('neo-tree.sources.common.components').name(config, node, state)
+        if node:get_depth() == 1 and node.type == 'directory' then result.text = vim.fs.basename(node.path) end
+        return result
+      end,
+    },
     follow_current_file = { enabled = true },
     filtered_items = { hide_dotfiles = false },
     commands = {

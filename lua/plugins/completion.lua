@@ -14,7 +14,13 @@ require('blink.cmp').setup {
   keymap = { preset = 'super-tab' },
   appearance = { nerd_font_variant = 'mono' },
   completion = {
-    menu = { border = 'rounded' },
+    menu = {
+      border = 'rounded',
+      draw = {
+        treesitter = { 'lsp' }, -- syntax colours in LSP entries
+        columns = { { 'kind_icon' }, { 'label', 'label_description', gap = 1 }, { 'kind' } },
+      },
+    },
     documentation = { auto_show = false, auto_show_delay_ms = 500, window = { border = 'rounded' } },
   },
   sources = { default = { 'lsp', 'path', 'snippets', 'buffer' } },

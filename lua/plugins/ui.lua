@@ -47,6 +47,19 @@ require('gruvbox').setup {
     TelescopeSelection = { bg = palette.selection, bold = true },
     TelescopeSelectionCaret = { fg = palette.frame, bg = palette.selection, bold = true },
     TelescopePromptPrefix = { fg = palette.frame, bg = palette.panel, bold = true },
+    -- File tree: folders in blue so green/orange/red are left to git status; faint guides
+    NeoTreeRootName = { fg = palette.yellow, bold = true },
+    NeoTreeDirectoryName = { fg = palette.blue },
+    NeoTreeDirectoryIcon = { fg = palette.blue },
+    NeoTreeIndentMarker = { fg = palette.faint },
+    NeoTreeWinSeparator = { fg = palette.faint },
+    NeoTreeGitAdded = { fg = palette.green },
+    NeoTreeGitStaged = { fg = palette.green },
+    NeoTreeGitModified = { fg = palette.orange },
+    NeoTreeGitUnstaged = { fg = palette.orange },
+    NeoTreeGitUntracked = { fg = palette.aqua },
+    NeoTreeGitDeleted = { fg = palette.red },
+    NeoTreeGitConflict = { fg = palette.red, bold = true },
     WhichKeyNormal = { bg = palette.panel },
     WhichKeyBorder = { fg = palette.frame, bg = palette.panel },
     FidgetNormal = { fg = palette.text, bg = palette.panel },
@@ -171,6 +184,9 @@ require('mini.ai').setup { n_lines = 500, mappings = { around_next = '', inside_
 -- sa{motion}{char}, sd{char}, sr{old}{new}
 require('mini.surround').setup()
 require('mini.bufremove').setup()
+-- Show hex colours (#fabd2f) in their own colour
+local hipatterns = require 'mini.hipatterns'
+hipatterns.setup { highlighters = { hex_color = hipatterns.gen_highlighter.hex_color() } }
 
 -- Statusline ------------------------------------------------------------------
 -- Design: quiet by default, colour only where it carries meaning.
@@ -204,7 +220,7 @@ local glyph = {
   edge = '▌',
   branch = nerd and '\u{e0a0} ' or '',
   readonly = nerd and '\u{f023}' or 'RO',
-  diag = nerd and { '\u{f057} ', '\u{f071} ', '\u{f05a} ', '\u{f0eb} ' } or { 'E', 'W', 'I', 'H' },
+  diag = require('config.util').diagnostic_icons(),
   scroll = { '▁', '▂', '▃', '▄', '▅', '▆', '▇', '█' },
 }
 local modes = {
