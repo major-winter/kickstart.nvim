@@ -13,7 +13,7 @@ M.groups = {
   diag = { key = 'x', name = 'Diagnostics & lists', color = 'red' },
   debug = { key = 'd', name = 'Debug', color = 'purple' },
   toggle = { key = 't', name = 'Toggle', color = 'cyan' },
-  marks = { key = 'm', name = 'Marks', color = 'orange' },
+  marks = { key = 'm', name = 'Harpoon', color = 'orange' },
   window = { key = 'w', name = 'Window', color = 'azure' },
   buffer = { key = 'b', name = 'Buffer', color = 'green' },
   tab = { key = '<Tab>', name = 'Tab', color = 'cyan' },

@@ -80,8 +80,8 @@ keys.top('J', function() require('flash').treesitter() end, 'Flash treesitter ju
 
 -- Trouble: diagnostics / references / quickfix lists
 require('trouble').setup {}
-keys.map('diag', 'x', '<cmd>Trouble diagnostics toggle<CR>', 'Diagnostics (workspace)')
-keys.map('diag', 'X', '<cmd>Trouble diagnostics toggle filter.buf=0<CR>', 'Diagnostics (buffer)')
+keys.map('diag', 'x', '<cmd>Trouble diagnostics toggle filter.buf=0<CR>', 'Diagnostics (buffer)')
+keys.map('diag', 'X', '<cmd>Trouble diagnostics toggle<CR>', 'Diagnostics (workspace)')
 keys.map('diag', 'r', '<cmd>Trouble lsp_references toggle<CR>', 'LSP references')
 keys.map('diag', 's', '<cmd>Trouble symbols toggle focus=false<CR>', 'Symbols outline')
 keys.map('diag', 'q', '<cmd>Trouble qflist toggle<CR>', 'Quickfix list')

@@ -64,7 +64,7 @@ map('x', 'y', 'y`]', { desc = 'Yank and move cursor to end of selection' })
 keys.top('p', [["_dP]], 'Paste without overwriting register', { mode = 'x' })
 
 -- Delete every whole-word occurrence of the word under the cursor in the buffer
-keys.map('code', 'w', function()
+keys.map('code', 'x', function()
   local word = vim.fn.expand '<cword>'
   if word == '' then return end
   local view = vim.fn.winsaveview()
@@ -73,7 +73,7 @@ keys.map('code', 'w', function()
 end, 'Delete word under cursor everywhere')
 
 -- On `op.a`: strip the `op.` prefix from every whole `op.a` in the buffer (leaves `op.b` alone)
-keys.map('code', 'W', function()
+keys.map('code', 'X', function()
   local saved = vim.bo.iskeyword
   vim.opt_local.iskeyword:append '.'
   local word = vim.fn.expand '<cword>'

@@ -131,5 +131,5 @@ search('t', '<cmd>TodoTelescope<CR>', 'Todo comments')
 search('/', function() builtin.live_grep { grep_open_files = true, prompt_title = 'Live Grep in Open Files' } end, 'Grep in open files')
 search('n', function() builtin.find_files { cwd = vim.fn.stdpath 'config', follow = true } end, 'Neovim config')
 
-keys.map('git', 'c', builtin.git_commits, 'Commits')
+keys.map('git', 'C', builtin.git_commits, 'Browse commits')
 keys.map('git', 'B', builtin.git_branches, 'Branches')

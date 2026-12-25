@@ -32,8 +32,11 @@ end
 local function has(lhs, mode) return vim.fn.maparg(lhs, mode or 'n') ~= '' end
 for _, lhs in ipairs {
   '<leader>cf',
-  '<leader>cw',
-  '<leader>cW',
+  '<leader>cx',
+  '<leader>cX',
+  '<leader>gc',
+  '<leader>gC',
+  '<leader>gp',
   '<leader>xd',
   '<leader>f',
   '<leader>F',
@@ -52,7 +55,19 @@ for _, lhs in ipairs {
 } do
   check(has(lhs), 'missing ' .. lhs)
 end
-for _, lhs in ipairs { '<leader>q', '<leader>cd', '<C-e>', '<leader>ca', '<leader>cr', '<leader>sa', '<leader>se', '<leader>sx' } do
+for _, lhs in ipairs {
+  '<leader>cw',
+  '<leader>cW',
+  '<leader>gm',
+  '<leader>q',
+  '<leader>cd',
+  '<C-e>',
+  '<leader>ca',
+  '<leader>cr',
+  '<leader>sa',
+  '<leader>se',
+  '<leader>sx',
+} do
   check(not has(lhs), 'should be removed: ' .. lhs)
 end
 

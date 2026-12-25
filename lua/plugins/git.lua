@@ -214,9 +214,24 @@ end
 keys.map('git', 's', '<cmd>Git<CR>', 'Git status', { shortcut = 'G' })
 keys.map('git', 'b', '<cmd>Git blame<CR>', 'Blame file')
 keys.map('git', 'l', '<cmd>Git log --oneline<CR>', 'Log')
-keys.map('git', 'm', '<cmd>Git commit<CR>', 'Commit changes')
+keys.map('git', 'c', '<cmd>Git commit<CR>', 'Commit changes')
 keys.map('git', 'a', '<cmd>Git commit --amend<CR>', 'Amend commit')
-keys.map('git', 'p', '<cmd>Git push<CR>', 'Push')
+-- Ask first: push is one Shift away from pull and can't be undone locally
+keys.map('git', 'p', function()
+  local root = vim.fn.FugitiveWorkTree()
+  if root == '' then return vim.notify('Not in a git repository', vim.log.levels.WARN) end
+  local function git(...)
+    local result = vim.system({ 'git', '-C', root, ... }, { text = true }):wait()
+    return result.code == 0 and vim.trim(result.stdout) or nil
+  end
+  local target = git('rev-parse', '--abbrev-ref', '@{push}')
+  local question = 'Push?' -- no push target known (e.g. a new branch): git push itself explains what to do
+  if target then
+    local ahead = tonumber(git('rev-list', '--count', '@{push}..HEAD')) or 0
+    question = ('Push %d commit%s to %s?'):format(ahead, ahead == 1 and '' or 's', target)
+  end
+  if vim.fn.confirm(question, '&Yes\n&No', 2) == 1 then vim.cmd 'Git push' end
+end, 'Push (asks first)')
 keys.map('git', 'P', '<cmd>Git pull<CR>', 'Pull')
 keys.map('git', 'e', '<cmd>Git fetch --all --prune<CR>', 'Fetch')
 keys.map('git', 'z', function() require('telescope.builtin').git_stash() end, 'Stash')
