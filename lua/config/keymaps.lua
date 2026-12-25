@@ -63,6 +63,42 @@ map('x', 'K', ":m '<-2<CR>gv=gv", { desc = 'Move selection up', silent = true })
 map('x', 'y', 'y`]', { desc = 'Yank and move cursor to end of selection' })
 keys.top('p', [["_dP]], 'Paste without overwriting register', { mode = 'x' })
 
+-- Search pattern for the word under the cursor (whole word) or, in visual mode, the selected text (literal). nil if there is none.
+local function target_pattern()
+  if not vim.fn.mode():match '[vV\22]' then
+    local word = vim.fn.expand '<cword>'
+    if word == '' then
+      vim.notify('No word under cursor', vim.log.levels.WARN)
+      return nil
+    end
+    if vim.fn.match(word, [[^\k\+$]]) >= 0 then return [[\<]] .. word .. [[\>]] end
+    return [[\V]] .. vim.fn.escape(word, [[/\]])
+  end
+  local lines = vim.fn.getregion(vim.fn.getpos 'v', vim.fn.getpos '.', { type = vim.fn.mode() })
+  lines = vim.tbl_map(function(line) return (vim.fn.escape(line, [[/\]]):gsub('\t', [[\t]])) end, lines)
+  return [[\V]] .. table.concat(lines, [[\n]])
+end
+
+-- Change all: open `:%s/<target>/▌/gI` with the cursor on the replacement (live preview; I = match case despite 'ignorecase')
+keys.map('code', 's', function()
+  local pattern = target_pattern()
+  if not pattern then return end
+  if vim.fn.mode() ~= 'n' then vim.api.nvim_feedkeys(vim.keycode '<Esc>', 'n', false) end
+  vim.api.nvim_feedkeys(':%s/' .. pattern .. '//gI', 'n', true)
+  vim.api.nvim_feedkeys(vim.keycode '<Left><Left><Left>', 'n', false)
+end, 'Substitute in file', { mode = { 'n', 'x' } })
+
+-- Change one by one: type the new text, <Esc>, then `.` changes the next match and `n` skips it (`cgn` without searching first)
+keys.map('code', 'n', function()
+  local pattern = target_pattern()
+  if not pattern then return end
+  if vim.fn.mode() ~= 'n' then vim.api.nvim_feedkeys(vim.keycode '<Esc>', 'n', false) end
+  vim.fn.setreg('/', [[\C]] .. pattern)
+  vim.v.searchforward = 1
+  vim.o.hlsearch = true
+  vim.api.nvim_feedkeys('cgn', 'n', false)
+end, 'Change, then . for next', { mode = { 'n', 'x' } })
+
 -- Delete every whole-word occurrence of the word under the cursor in the buffer
 keys.map('code', 'x', function()
   local word = vim.fn.expand '<cword>'

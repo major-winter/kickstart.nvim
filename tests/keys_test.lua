@@ -32,6 +32,8 @@ end
 local function has(lhs, mode) return vim.fn.maparg(lhs, mode or 'n') ~= '' end
 for _, lhs in ipairs {
   '<leader>cf',
+  '<leader>cs',
+  '<leader>cn',
   '<leader>cx',
   '<leader>cX',
   '<leader>gc',
